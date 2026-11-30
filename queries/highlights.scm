@@ -1,0 +1,200 @@
+; ============================================================================
+; Fallback identifier (MUST be at the top — Helix lets later rules win)
+; ============================================================================
+(identifier) @variable
+
+; Comments
+(line_comment) @comment.line
+(block_comment) @comment.block
+
+; ============================================================================
+; Constants (ALL_CAPS convention — before types so `WINDOW`/`FILE` stay @type)
+; ============================================================================
+((identifier) @constant
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+
+(var_declaration
+  kind: "const"
+  name: (identifier) @constant)
+
+; ============================================================================
+; Keywords & Modifiers
+; ============================================================================
+(visibility) @keyword.storage.modifier
+
+[
+  "extern"
+  "mut"
+  "raw"
+] @keyword.storage.modifier
+
+[
+  "let"
+  "const"
+  "struct"
+  "union"
+  "enum"
+  "type"
+] @keyword.storage.type
+
+"proc" @keyword.function
+
+[
+  "import"
+  "as"
+] @keyword.control.import
+
+[
+  "if"
+  "else"
+  "switch"
+] @keyword.control.conditional
+
+[
+  "for"
+  "while"
+  "loop"
+  "break"
+  "continue"
+] @keyword.control.repeat
+
+"return" @keyword.control.return
+
+[
+  "and"
+  "or"
+] @keyword.operator
+
+; ============================================================================
+; Types & Namespaces
+; ============================================================================
+(primitive_type) @type.builtin
+(type_identifier (identifier) @type)
+
+(qualified_type
+  module: (identifier) @namespace
+  name: (identifier) @type)
+
+(struct_declaration name: (identifier) @type)
+(union_declaration name: (identifier) @type)
+(enum_declaration name: (identifier) @type)
+(type_alias name: (identifier) @type)
+
+; Enum variants
+(enum_variant name: (identifier) @type.enum.variant)
+(enum_literal variant: (identifier) @type.enum.variant)
+
+; Imports & namespaces
+(import_path (identifier) @namespace)
+(import_declaration alias: (identifier) @namespace)
+(import_group_item alias: (identifier) @namespace)
+(extern_import_declaration namespace: (identifier) @namespace)
+(system_header) @string.special.path
+
+; ============================================================================
+; Parameters, Captures & Fields
+; ============================================================================
+(parameter name: (identifier) @variable.parameter)
+(for_capture (identifier) @variable.parameter)
+(variadic_parameter) @punctuation.special
+
+(field_declaration name: (identifier) @variable.other.member)
+(field_initializer name: (identifier) @variable.other.member)
+(field_expression field: (identifier) @variable.other.member)
+
+; ============================================================================
+; Functions, Builtins & Tags (AFTER fields so `mod.func()` is @function)
+; ============================================================================
+(proc_declaration name: (identifier) @function)
+
+(call_expression
+  function: (primary_expression
+    (identifier) @function))
+
+(call_expression
+  function: (postfix_expression
+    (field_expression
+      field: (identifier) @function)))
+
+; Builtins (@cast, @bit_cast, @size_of, @align_of, @assert, @min, @max, ...)
+(type_builtin_call
+  "@" @function.builtin
+  name: _ @function.builtin)
+
+(builtin_call
+  "@" @function.builtin
+  name: (identifier) @function.builtin)
+
+; Tags (#link, #cname, #c_struct, #align, #export)
+(tag
+  "#" @attribute
+  name: (identifier) @attribute)
+
+; ============================================================================
+; Literals
+; ============================================================================
+(integer_literal) @constant.numeric.integer
+(float_literal) @constant.numeric.float
+(boolean_literal) @constant.builtin.boolean
+(null_literal) @constant.builtin
+(string_literal) @string
+(char_literal) @constant.character
+(escape_sequence) @constant.character.escape
+
+; ============================================================================
+; Operators & Punctuation
+; ============================================================================
+[
+  "+"
+  "-"
+  "*"
+  "/"
+  "%"
+  "&"
+  "|"
+  "^"
+  "~"
+  "!"
+  "<<"
+  ">>"
+  "=="
+  "!="
+  "<"
+  "<="
+  ">"
+  ">="
+  "="
+  ".="
+  "+="
+  "-="
+  "*="
+  "/="
+  "%="
+  "&="
+  "^="
+  "|="
+  "<<="
+  ">>="
+  ".*"
+  ".&"
+  ".."
+  "..="
+  "->"
+  "=>"
+] @operator
+
+[
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
+] @punctuation.bracket
+
+[
+  ","
+  ";"
+  ":"
+  "."
+] @punctuation.delimiter
