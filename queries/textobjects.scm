@@ -1,11 +1,11 @@
 ; Functions (maf / mif)
 (proc_declaration
-  body: (block) @function.inside) @function.outer
+  body: (block) @function.inside) @function.around
 
-; Types: structs, unions, enums (mac / mic)
-(struct_declaration) @class.outer
-(union_declaration) @class.outer
-(enum_declaration) @class.outer
+; Types: structs, unions, enums (mac)
+(struct_declaration) @class.around
+(union_declaration) @class.around
+(enum_declaration) @class.around
 
 ; Parameters & arguments (maa / mia)
 (parameter) @parameter.inside
@@ -15,12 +15,12 @@
   (_) @parameter.inside)
 
 ; Struct / enum entries
-(field_declaration) @entry.outer
-(field_initializer) @entry.outer
-(enum_variant) @entry.outer
+(field_declaration) @entry.around
+(field_initializer) @entry.around
+(enum_variant) @entry.around
 
 ; Comments (m/c)
 (line_comment) @comment.inside
-(line_comment)+ @comment.outer
+(line_comment)+ @comment.around
 (block_comment) @comment.inside
-(block_comment) @comment.outer
+(block_comment) @comment.around

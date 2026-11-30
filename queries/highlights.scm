@@ -1,5 +1,5 @@
 ; ============================================================================
-; Fallback identifier (MUST be at the top — Helix lets later rules win)
+; Fallback identifier (MUST stay at the top — Helix lets later rules win)
 ; ============================================================================
 (identifier) @variable
 
@@ -91,6 +91,15 @@
 (extern_import_declaration namespace: (identifier) @namespace)
 (system_header) @string.special.path
 
+(import_symbol name: (identifier) @variable)
+(import_symbol alias: (identifier) @variable)
+
+((import_symbol name: (identifier) @type)
+  (#match? @type "^[A-Z]"))
+
+((import_symbol name: (identifier) @constant)
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+
 ; ============================================================================
 ; Parameters, Captures & Fields
 ; ============================================================================
@@ -103,7 +112,7 @@
 (field_expression field: (identifier) @variable.other.member)
 
 ; ============================================================================
-; Functions, Builtins & Tags (AFTER fields so `mod.func()` is @function)
+; Functions, Module Calls, Builtins & Tags (AFTER fields)
 ; ============================================================================
 (proc_declaration name: (identifier) @function)
 
@@ -114,6 +123,13 @@
 (call_expression
   function: (postfix_expression
     (field_expression
+      field: (identifier) @function)))
+
+(call_expression
+  function: (postfix_expression
+    (field_expression
+      object: (primary_expression
+        (identifier) @namespace)
       field: (identifier) @function)))
 
 ; Builtins (@cast, @bit_cast, @size_of, @align_of, @assert, @min, @max, ...)
@@ -127,8 +143,8 @@
 
 ; Tags (#link, #cname, #c_struct, #align, #export)
 (tag
-  "#" @attribute
-  name: (identifier) @attribute)
+  "#" @keyword.directive
+  name: (identifier) @keyword.directive)
 
 ; ============================================================================
 ; Literals
