@@ -1,0 +1,42 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "tinoc",
+      "camelcase": "Tinoc",
+      "title": "Tinoc",
+      "scope": "source.tinoc",
+      "file-types": [
+        "tnc"
+      ],
+      "injection-regex": "^tinoc$",
+      "class-name": "TreeSitterTinoc"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tinoc grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Prathmesh S. Barot",
+        "email": "pbarot2009@gmail.com",
+        "url": ""
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/tinoc-lang/tree-sitter-tinoc",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}

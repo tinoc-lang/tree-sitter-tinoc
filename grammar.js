@@ -1,0 +1,678 @@
+/// <reference types="tree-sitter-cli/dsl" />
+// @ts-check
+
+const PREC = {
+  log_or: 1,
+  log_and: 2,
+  equality: 3,
+  relational: 4,
+  bit_or: 5,
+  bit_xor: 6,
+  bit_and: 7,
+  shift: 8,
+  add: 9,
+  mul: 10,
+  unary: 11,
+  postfix: 12,
+};
+
+/**
+ * @param {RuleOrLiteral} rule
+ */
+function commaSep1(rule) {
+  return seq(rule, repeat(seq(',', rule)));
+}
+
+export default grammar({
+  name: 'tinoc',
+
+  extras: $ => [
+    /\s/,
+    $.line_comment,
+    $.block_comment,
+  ],
+
+  word: $ => $.identifier,
+
+  conflicts: $ => [
+    [$.qualified_type, $.primary_expression],
+    [$.type_identifier, $.primary_expression],
+  ],
+
+  rules: {
+    source_file: $ => repeat($._top_level_item),
+
+    // ------------------------------------------------------------------------
+    // Comments
+    // ------------------------------------------------------------------------
+    line_comment: _ => token(seq('//', /[^\n]*/)),
+
+    block_comment: _ => token(seq(
+      '/*',
+      /[^*]*\*+([^/*][^*]*\*+)*/,
+      '/',
+    )),
+
+    // ------------------------------------------------------------------------
+    // Top-level items
+    // ------------------------------------------------------------------------
+    _top_level_item: $ => choice(
+      $.import_declaration,
+      $.extern_import_declaration,
+      $.extern_block,
+      $.proc_declaration,
+      $.struct_declaration,
+      $.union_declaration,
+      $.enum_declaration,
+      $.type_alias,
+      $.var_declaration,
+    ),
+
+    visibility: _ => choice('pub', 'pkg'),
+
+    // Tags: #link "m", #cname "fopen", #c_struct, #align 16, #export, #export "foo"
+    tag: $ => seq(
+      '#',
+      field('name', $.identifier),
+      optional(field('argument', choice($.string_literal, $.integer_literal))),
+    ),
+
+    // Imports:
+    //   import std.io;
+    //   import ..shared.config;
+    //   import math.matrix as mat;
+    //   import math.vec : Vec2, dot_vec as dot;
+    //   import math.constants.*;
+    //   import std { mem; fmt as f; time : Instant, now; bits.*; }
+    import_declaration: $ => seq(
+      optional($.visibility),
+      'import',
+      field('path', $.import_path),
+      choice(
+        $.import_group,
+        seq(
+          optional($._import_tail),
+          ';',
+        ),
+      ),
+    ),
+
+    import_path: $ => seq(
+      optional(choice('.', '..')),
+      $.identifier,
+      repeat(seq('.', $.identifier)),
+    ),
+
+    _import_tail: $ => choice(
+      seq('as', field('alias', $.identifier)),
+      seq(':', field('symbols', $.import_symbol_list)),
+      field('wildcard', '.*'),
+    ),
+
+    import_symbol_list: $ => seq(
+      commaSep1($.import_symbol),
+      optional(','),
+    ),
+
+    import_symbol: $ => seq(
+      field('name', $.identifier),
+      optional(seq('as', field('alias', $.identifier))),
+    ),
+
+    import_group: $ => seq(
+      '{',
+      repeat($.import_group_item),
+      '}',
+    ),
+
+    import_group_item: $ => seq(
+      field('path', $.import_path),
+      optional($._import_tail),
+      ';',
+    ),
+
+    // extern import c { <errno.h>; <stdlib.h>; }
+    extern_import_declaration: $ => seq(
+      optional($.visibility),
+      'extern',
+      'import',
+      field('namespace', $.identifier),
+      '{',
+      repeat(seq(
+        field('header', choice($.system_header, $.string_literal)),
+        ';',
+      )),
+      '}',
+    ),
+
+    // #link "c" extern <stdio.h> { ... }
+    extern_block: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      'extern',
+      field('header', choice($.system_header, $.string_literal)),
+      '{',
+      repeat($._extern_item),
+      '}',
+    ),
+
+    system_header: _ => token(seq('<', /[^>\n]+/, '>')),
+
+    _extern_item: $ => choice(
+      $.proc_declaration,
+      $.struct_declaration,
+      $.union_declaration,
+      $.enum_declaration,
+      $.type_alias,
+      $.var_declaration,
+    ),
+
+    // proc foo(a: i32, ...): i32 { ... }  or  extern proc foo(...): i32;
+    proc_declaration: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      optional('extern'),
+      'proc',
+      field('name', $.identifier),
+      field('parameters', $.parameter_list),
+      ':',
+      field('return_type', $._type),
+      choice(
+        field('body', $.block),
+        ';',
+      ),
+    ),
+
+    parameter_list: $ => seq(
+      '(',
+      optional(seq(
+        commaSep1(choice($.parameter, $.variadic_parameter)),
+        optional(','),
+      )),
+      ')',
+    ),
+
+    parameter: $ => seq(
+      optional('mut'),
+      field('name', $.identifier),
+      ':',
+      field('type', $._type),
+    ),
+
+    variadic_parameter: _ => '...',
+
+    // struct Foo { a: i32; pub b: u8; }  or  struct FILE;
+    struct_declaration: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      'struct',
+      field('name', $.identifier),
+      choice(
+        seq('{', repeat($.field_declaration), '}'),
+        ';',
+      ),
+    ),
+
+    union_declaration: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      'union',
+      field('name', $.identifier),
+      '{',
+      repeat($.field_declaration),
+      '}',
+    ),
+
+    field_declaration: $ => seq(
+      optional($.visibility),
+      field('name', $.identifier),
+      ':',
+      field('type', $._type),
+      ';',
+    ),
+
+    enum_declaration: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      'enum',
+      field('name', $.identifier),
+      optional(seq(':', field('backing_type', $._type))),
+      '{',
+      optional(seq(
+        commaSep1($.enum_variant),
+        optional(','),
+      )),
+      '}',
+    ),
+
+    enum_variant: $ => seq(
+      field('name', $.identifier),
+      optional(seq('=', field('value', $._expression))),
+    ),
+
+    type_alias: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      'type',
+      field('name', $.identifier),
+      '=',
+      field('type', $._type),
+      ';',
+    ),
+
+    var_declaration: $ => seq(
+      repeat($.tag),
+      optional($.visibility),
+      optional('extern'),
+      field('kind', choice('let', 'mut', 'const')),
+      field('name', $.identifier),
+      optional(seq(':', field('type', $._type))),
+      optional(seq(
+        field('operator', choice('=', '.=')),
+        field('value', $._expression),
+      )),
+      ';',
+    ),
+
+    // ------------------------------------------------------------------------
+    // Types
+    // ------------------------------------------------------------------------
+    _type: $ => choice(
+      $.primitive_type,
+      $.pointer_type,
+      $.reference_type,
+      $.slice_type,
+      $.multi_pointer_type,
+      $.array_type,
+      $.proc_type,
+      $.qualified_type,
+      $.type_identifier,
+    ),
+
+    primitive_type: _ => choice(
+      'i8', 'i16', 'i32', 'i64', 'isize',
+      'u8', 'u16', 'u32', 'u64', 'usize',
+      'f32', 'f64',
+      'bool', 'char', 'void', 'str', 'c_str',
+      'c_int', 'c_uint', 'c_short', 'c_ushort',
+      'c_long', 'c_ulong', 'c_longlong', 'c_ulonglong',
+      'c_char', 'c_schar', 'c_uchar',
+    ),
+
+    pointer_type: $ => seq('*', optional('mut'), field('element', $._type)),
+    reference_type: $ => seq('&', optional('mut'), field('element', $._type)),
+    slice_type: $ => seq('[', ']', optional('mut'), field('element', $._type)),
+    multi_pointer_type: $ => seq('[', '*', ']', optional('mut'), field('element', $._type)),
+    array_type: $ => seq('[', field('size', $._expression), ']', field('element', $._type)),
+
+    proc_type: $ => seq(
+      'proc',
+      '(',
+      optional(seq(
+        commaSep1(choice($.parameter, $.variadic_parameter, $._type)),
+        optional(','),
+      )),
+      ')',
+      ':',
+      field('return_type', $._type),
+    ),
+
+    qualified_type: $ => seq(
+      field('module', $.identifier),
+      '.',
+      field('name', $.identifier),
+    ),
+
+    type_identifier: $ => $.identifier,
+
+    // ------------------------------------------------------------------------
+    // Statements
+    // ------------------------------------------------------------------------
+    block: $ => seq('{', repeat($._statement), '}'),
+
+    _statement: $ => choice(
+      $.block,
+      $.var_declaration,
+      $.if_statement,
+      $.while_statement,
+      $.loop_statement,
+      $.for_statement,
+      $.switch_statement,
+      $.return_statement,
+      $.break_statement,
+      $.continue_statement,
+      $.assignment_statement,
+      $.expression_statement,
+    ),
+
+    if_statement: $ => seq(
+      'if',
+      field('condition', $._expression),
+      field('consequence', $.block),
+      optional(seq(
+        'else',
+        field('alternative', choice($.if_statement, $.block)),
+      )),
+    ),
+
+    while_statement: $ => seq(
+      'while',
+      field('condition', $._expression),
+      field('body', $.block),
+    ),
+
+    loop_statement: $ => seq(
+      'loop',
+      field('body', $.block),
+    ),
+
+    for_statement: $ => choice(
+      // C-style 3-clause for: for mut i: i32 = 0; i < 10; i += 1 { ... }
+      seq(
+        'for',
+        choice(
+          field('initializer', $.var_declaration),
+          seq(
+            optional(field('initializer', choice($.assignment_expression, $._expression))),
+            ';',
+          ),
+        ),
+        optional(field('condition', $._expression)),
+        ';',
+        optional(field('update', choice($.assignment_expression, $._expression))),
+        field('body', $.block),
+      ),
+      // Range / iterable for: for 0..n -> i { ... }
+      seq(
+        'for',
+        field('iterable', choice($.range_expression, $._expression)),
+        optional(seq(
+          '->',
+          field('capture', $.for_capture),
+        )),
+        field('body', $.block),
+      ),
+    ),
+
+    range_expression: $ => seq(
+      field('start', $._expression),
+      field('operator', choice('..', '..=')),
+      field('end', $._expression),
+    ),
+
+    for_capture: $ => commaSep1(seq(optional('mut'), $.identifier)),
+
+    switch_statement: $ => seq(
+      'switch',
+      field('value', $._expression),
+      '{',
+      repeat($.switch_arm),
+      '}',
+    ),
+
+    switch_arm: $ => seq(
+      field('pattern', choice(
+        'else',
+        commaSep1(choice($.range_expression, $._expression)),
+      )),
+      '=>',
+      field('body', choice(
+        seq($.block, optional(',')),
+        $.return_statement,
+        $.break_statement,
+        $.continue_statement,
+        $.assignment_statement,
+        seq($._expression, optional(choice(',', ';'))),
+      )),
+    ),
+
+    return_statement: $ => seq('return', optional(field('value', $._expression)), ';'),
+    break_statement: $ => seq('break', optional(field('value', $._expression)), ';'),
+    continue_statement: _ => seq('continue', ';'),
+
+    assignment_expression: $ => seq(
+      field('left', $._expression),
+      field('operator', choice(
+        '=', '.=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
+      )),
+      field('right', $._expression),
+    ),
+
+    assignment_statement: $ => seq(
+      field('left', $._expression),
+      field('operator', choice(
+        '=', '.=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
+      )),
+      field('right', $._expression),
+      ';',
+    ),
+
+    expression_statement: $ => seq($._expression, ';'),
+
+    // ------------------------------------------------------------------------
+    // Expressions
+    // ------------------------------------------------------------------------
+    _expression: $ => choice(
+      $.binary_expression,
+      $.unary_expression,
+      $.postfix_expression,
+      $.primary_expression,
+    ),
+
+    binary_expression: $ => choice(
+      prec.left(PREC.log_or, seq(field('left', $._expression), field('operator', 'or'), field('right', $._expression))),
+      prec.left(PREC.log_and, seq(field('left', $._expression), field('operator', 'and'), field('right', $._expression))),
+      prec.left(PREC.equality, seq(field('left', $._expression), field('operator', choice('==', '!=')), field('right', $._expression))),
+      prec.left(PREC.relational, seq(field('left', $._expression), field('operator', choice('<', '<=', '>', '>=')), field('right', $._expression))),
+      prec.left(PREC.bit_or, seq(field('left', $._expression), field('operator', '|'), field('right', $._expression))),
+      prec.left(PREC.bit_xor, seq(field('left', $._expression), field('operator', '^'), field('right', $._expression))),
+      prec.left(PREC.bit_and, seq(field('left', $._expression), field('operator', '&'), field('right', $._expression))),
+      prec.left(PREC.shift, seq(field('left', $._expression), field('operator', choice('<<', '>>')), field('right', $._expression))),
+      prec.left(PREC.add, seq(field('left', $._expression), field('operator', choice('+', '-')), field('right', $._expression))),
+      prec.left(PREC.mul, seq(field('left', $._expression), field('operator', choice('*', '/', '%')), field('right', $._expression))),
+    ),
+
+    unary_expression: $ => prec.right(PREC.unary, choice(
+      seq(field('operator', choice('+', '-', '!', '~')), field('operand', $._expression)),
+      seq(
+        field('operator', '&'),
+        'raw',
+        optional('mut'),
+        field('operand', $._expression),
+      ),
+      seq(
+        field('operator', '&'),
+        optional('mut'),
+        field('operand', $._expression),
+      ),
+    )),
+
+    postfix_expression: $ => choice(
+      $.deref_expression,
+      $.field_expression,
+      $.call_expression,
+      $.index_expression,
+      $.slice_expression,
+    ),
+
+    deref_expression: $ => prec.left(PREC.postfix, seq(
+      field('operand', $._expression),
+      field('operator', choice('.*', '.&')),
+    )),
+
+    field_expression: $ => prec.left(PREC.postfix, seq(
+      field('object', $._expression),
+      '.',
+      field('field', $.identifier),
+    )),
+
+    call_expression: $ => prec.left(PREC.postfix, seq(
+      field('function', $._expression),
+      field('arguments', $.argument_list),
+    )),
+
+    argument_list: $ => seq(
+      '(',
+      optional(seq(
+        commaSep1($._expression),
+        optional(','),
+      )),
+      ')',
+    ),
+
+    index_expression: $ => prec.left(PREC.postfix, seq(
+      field('object', $._expression),
+      '[',
+      field('index', $._expression),
+      ']',
+    )),
+
+    slice_expression: $ => prec.left(PREC.postfix, seq(
+      field('object', $._expression),
+      '[',
+      optional(field('start', $._expression)),
+      field('operator', choice('..', '..=')),
+      optional(field('end', $._expression)),
+      ']',
+    )),
+
+    primary_expression: $ => choice(
+      $.integer_literal,
+      $.float_literal,
+      $.string_literal,
+      $.char_literal,
+      $.boolean_literal,
+      $.null_literal,
+      $.type_builtin_call,
+      $.builtin_call,
+      $.anon_struct_literal,
+      $.struct_literal,
+      $.enum_literal,
+      $.array_literal,
+      $.parenthesized_expression,
+      $.identifier,
+      alias('raw', $.identifier),
+    ),
+
+    // Builtins that take a type as their first argument:
+    // @cast(T, x), @bit_cast(T, x), @size_of(T), @align_of(T)
+    type_builtin_call: $ => choice(
+      seq(
+        '@',
+        field('name', choice('cast', 'bit_cast')),
+        '(',
+        field('type', $._type),
+        ',',
+        field('value', $._expression),
+        optional(','),
+        ')',
+      ),
+      seq(
+        '@',
+        field('name', choice('size_of', 'align_of')),
+        '(',
+        field('type', $._type),
+        optional(','),
+        ')',
+      ),
+    ),
+
+    // Expression builtins: @min, @max, @clamp, @abs, @assert
+    builtin_call: $ => seq(
+      '@',
+      field('name', $.identifier),
+      field('arguments', $.argument_list),
+    ),
+
+    // .{ .x = 1, .y = 2 } or .{}
+    anon_struct_literal: $ => seq(
+      '.',
+      '{',
+      optional(seq(
+        commaSep1($.field_initializer),
+        optional(','),
+      )),
+      '}',
+    ),
+
+    // Point { .x = 1, .y = 2 }
+    struct_literal: $ => prec(-1, seq(
+      field('type', choice($.qualified_type, $.type_identifier)),
+      '{',
+      optional(seq(
+        commaSep1($.field_initializer),
+        optional(','),
+      )),
+      '}',
+    )),
+
+    field_initializer: $ => seq(
+      '.',
+      field('name', $.identifier),
+      '=',
+      field('value', $._expression),
+    ),
+
+    // .Normal, .Insert
+    enum_literal: $ => seq('.', field('variant', $.identifier)),
+
+    // [1, 2, 3]
+    array_literal: $ => seq(
+      '[',
+      optional(seq(
+        commaSep1($._expression),
+        optional(','),
+      )),
+      ']',
+    ),
+
+    parenthesized_expression: $ => seq('(', $._expression, ')'),
+
+    // ------------------------------------------------------------------------
+    // Literals & Identifiers
+    // ------------------------------------------------------------------------
+    integer_literal: _ => token(choice(
+      /0[xX][0-9a-fA-F][0-9a-fA-F_]*/,
+      /0[bB][01][01_]*/,
+      /0[oO][0-7][0-7_]*/,
+      /[0-9][0-9_]*/,
+    )),
+
+    float_literal: _ => token(choice(
+      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?/,
+      /[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*/,
+    )),
+
+    string_literal: $ => seq(
+      '"',
+      repeat(choice(
+        $.escape_sequence,
+        token.immediate(prec(1, /[^"\\\n]+/)),
+      )),
+      '"',
+    ),
+
+    char_literal: $ => seq(
+      "'",
+      choice(
+        $.escape_sequence,
+        token.immediate(prec(1, /[^'\\\n]/)),
+      ),
+      "'",
+    ),
+
+    escape_sequence: _ => token.immediate(seq(
+      '\\',
+      choice(
+        /[nrtabfv\\'"0]/,
+        /x[0-9a-fA-F]{2}/,
+        /u\{[0-9a-fA-F]+\}/,
+      ),
+    )),
+
+    boolean_literal: _ => choice('true', 'false'),
+    null_literal: _ => 'nullptr',
+
+    identifier: _ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+  },
+});
