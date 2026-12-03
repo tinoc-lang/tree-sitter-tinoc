@@ -5,6 +5,8 @@
   (block)
   (for_statement)
   (switch_arm)
+  (errdefer_statement)
+  (catch_expression)
 ] @local.scope
 
 ; Definitions
@@ -12,6 +14,8 @@
 (parameter name: (identifier) @local.definition.variable.parameter)
 (var_declaration name: (identifier) @local.definition.variable)
 (for_capture (identifier) @local.definition.variable)
+(errdefer_statement capture: (identifier) @local.definition.variable)
+(catch_expression capture: (identifier) @local.definition.variable)
 (struct_declaration name: (identifier) @local.definition.type)
 (union_declaration name: (identifier) @local.definition.type)
 (enum_declaration name: (identifier) @local.definition.type)

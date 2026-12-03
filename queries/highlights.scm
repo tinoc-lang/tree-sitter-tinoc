@@ -4,6 +4,7 @@
 (identifier) @variable
 
 ; Comments
+(doc_comment) @comment.line.documentation
 (line_comment) @comment.line
 (block_comment) @comment.block
 
@@ -61,6 +62,13 @@
 "return" @keyword.control.return
 
 [
+  "defer"
+  "errdefer"
+  "try"
+  "catch"
+] @keyword.control.exception
+
+[
   "and"
   "or"
 ] @keyword.operator
@@ -78,6 +86,9 @@
 (struct_declaration name: (identifier) @type)
 (union_declaration name: (identifier) @type)
 (enum_declaration name: (identifier) @type)
+((enum_declaration
+  backing_type: (type_identifier (identifier) @type.builtin))
+  (#eq? @type.builtin "error"))
 (type_alias name: (identifier) @type)
 
 ; Enum variants
@@ -105,6 +116,8 @@
 ; ============================================================================
 (parameter name: (identifier) @variable.parameter)
 (for_capture (identifier) @variable.parameter)
+(errdefer_statement capture: (identifier) @variable.parameter)
+(catch_expression capture: (identifier) @variable.parameter)
 (variadic_parameter) @punctuation.special
 
 (field_declaration name: (identifier) @variable.other.member)

@@ -2,18 +2,19 @@
 // @ts-check
 
 const PREC = {
-  log_or: 1,
-  log_and: 2,
-  equality: 3,
-  relational: 4,
-  bit_or: 5,
-  bit_xor: 6,
-  bit_and: 7,
-  shift: 8,
-  add: 9,
-  mul: 10,
-  unary: 11,
-  postfix: 12,
+  catch: 1,
+  log_or: 2,
+  log_and: 3,
+  equality: 4,
+  relational: 5,
+  bit_or: 6,
+  bit_xor: 7,
+  bit_and: 8,
+  shift: 9,
+  add: 10,
+  mul: 11,
+  unary: 12,
+  postfix: 13,
 };
 
 /**
@@ -28,6 +29,7 @@ export default grammar({
 
   extras: $ => [
     /\s/,
+    $.doc_comment,
     $.line_comment,
     $.block_comment,
   ],
@@ -45,6 +47,8 @@ export default grammar({
     // ------------------------------------------------------------------------
     // Comments
     // ------------------------------------------------------------------------
+    doc_comment: _ => token(prec(1, /\/\/\/([^\/\n][^\n]*)?/)),
+
     line_comment: _ => token(seq('//', /[^\n]*/)),
 
     block_comment: _ => token(seq(
@@ -98,7 +102,7 @@ export default grammar({
     ),
 
     import_path: $ => seq(
-      optional(choice('.', '..')),
+      repeat(choice('.', '..')),
       $.identifier,
       repeat(seq('.', $.identifier)),
     ),
@@ -175,8 +179,7 @@ export default grammar({
       'proc',
       field('name', $.identifier),
       field('parameters', $.parameter_list),
-      ':',
-      field('return_type', $._type),
+      optional(seq(':', field('return_type', $._type))),
       choice(
         field('body', $.block),
         ';',
@@ -236,7 +239,7 @@ export default grammar({
       optional($.visibility),
       'enum',
       field('name', $.identifier),
-      optional(seq(':', field('backing_type', $._type))),
+      optional(seq(':', field('backing_type', choice('error', $._type)))),
       '{',
       optional(seq(
         commaSep1($.enum_variant),
@@ -278,6 +281,7 @@ export default grammar({
     // Types
     // ------------------------------------------------------------------------
     _type: $ => choice(
+      $.error_union_type,
       $.primitive_type,
       $.pointer_type,
       $.reference_type,
@@ -289,11 +293,17 @@ export default grammar({
       $.type_identifier,
     ),
 
+    error_union_type: $ => prec.right(seq(
+      field('error', choice($.qualified_type, $.type_identifier)),
+      '!',
+      field('ok', $._type),
+    )),
+
     primitive_type: _ => choice(
       'i8', 'i16', 'i32', 'i64', 'isize',
       'u8', 'u16', 'u32', 'u64', 'usize',
       'f32', 'f64',
-      'bool', 'char', 'void', 'str', 'c_str',
+      'bool', 'char', 'void', 'str', 'c_str', 'va_list',
       'c_int', 'c_uint', 'c_short', 'c_ushort',
       'c_long', 'c_ulong', 'c_longlong', 'c_ulonglong',
       'c_char', 'c_schar', 'c_uchar',
@@ -313,8 +323,7 @@ export default grammar({
         optional(','),
       )),
       ')',
-      ':',
-      field('return_type', $._type),
+      optional(seq(':', field('backing_type', $._type))),
     ),
 
     qualified_type: $ => seq(
@@ -330,7 +339,7 @@ export default grammar({
     // ------------------------------------------------------------------------
     block: $ => seq('{', repeat($._statement), '}'),
 
-    _statement: $ => choice(
+        _statement: $ => choice(
       $.block,
       $.var_declaration,
       $.if_statement,
@@ -338,6 +347,8 @@ export default grammar({
       $.loop_statement,
       $.for_statement,
       $.switch_statement,
+      $.defer_statement,
+      $.errdefer_statement,
       $.return_statement,
       $.break_statement,
       $.continue_statement,
@@ -426,9 +437,21 @@ export default grammar({
       )),
     ),
 
+        defer_statement: $ => seq(
+      'defer',
+      field('body', $._statement),
+    ),
+
+    errdefer_statement: $ => seq(
+      'errdefer',
+      optional(seq('->', field('capture', $.identifier))),
+      field('body', $._statement),
+    ),
+
     return_statement: $ => seq('return', optional(field('value', $._expression)), ';'),
     break_statement: $ => seq('break', optional(field('value', $._expression)), ';'),
     continue_statement: _ => seq('continue', ';'),
+
 
     assignment_expression: $ => seq(
       field('left', $._expression),
@@ -452,12 +475,26 @@ export default grammar({
     // ------------------------------------------------------------------------
     // Expressions
     // ------------------------------------------------------------------------
-    _expression: $ => choice(
+        _expression: $ => choice(
+      $.catch_expression,
+      $.try_expression,
       $.binary_expression,
       $.unary_expression,
       $.postfix_expression,
       $.primary_expression,
     ),
+
+    catch_expression: $ => prec.right(PREC.catch, seq(
+      field('value', $._expression),
+      'catch',
+      optional(seq('->', field('capture', $.identifier))),
+      field('fallback', choice($.block, $._expression)),
+    )),
+
+    try_expression: $ => prec.right(PREC.unary, seq(
+      'try',
+      field('operand', $._expression),
+    )),
 
     binary_expression: $ => choice(
       prec.left(PREC.log_or, seq(field('left', $._expression), field('operator', 'or'), field('right', $._expression))),
@@ -554,12 +591,12 @@ export default grammar({
       alias('raw', $.identifier),
     ),
 
-    // Builtins that take a type as their first argument:
-    // @cast(T, x), @bit_cast(T, x), @size_of(T), @align_of(T)
+        // Builtins that take a type as their first argument:
+    // @cast(T, x), @bit_cast(T, x), @va_arg(T, &mut ap), @size_of(T), @align_of(T)
     type_builtin_call: $ => choice(
       seq(
         '@',
-        field('name', choice('cast', 'bit_cast')),
+        field('name', choice('cast', 'bit_cast', 'va_arg')),
         '(',
         field('type', $._type),
         ',',
