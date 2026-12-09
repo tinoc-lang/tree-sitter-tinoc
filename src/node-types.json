@@ -31,11 +31,27 @@
           "named": true
         },
         {
+          "type": "multi_pointer_type",
+          "named": true
+        },
+        {
+          "type": "pointer_type",
+          "named": true
+        },
+        {
           "type": "postfix_expression",
           "named": true
         },
         {
           "type": "primary_expression",
+          "named": true
+        },
+        {
+          "type": "proc_type",
+          "named": true
+        },
+        {
+          "type": "slice_type",
           "named": true
         },
         {
@@ -52,7 +68,68 @@
   {
     "type": "array_literal",
     "named": true,
-    "fields": {},
+    "fields": {
+      "count": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "catch_expression",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
+            "named": true
+          },
+          {
+            "type": "try_expression",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "catch_expression",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
+            "named": true
+          },
+          {
+            "type": "try_expression",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -98,6 +175,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -465,6 +550,10 @@
             "named": false
           },
           {
+            "type": "++",
+            "named": false
+          },
+          {
             "type": "-",
             "named": false
           },
@@ -608,6 +697,10 @@
         },
         {
           "type": "var_declaration",
+          "named": true
+        },
+        {
+          "type": "when_statement",
           "named": true
         },
         {
@@ -891,6 +984,10 @@
             "named": true
           },
           {
+            "type": "when_statement",
+            "named": true
+          },
+          {
             "type": "while_statement",
             "named": true
           }
@@ -969,6 +1066,14 @@
             "named": true
           },
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
             "type": "multi_pointer_type",
             "named": true
           },
@@ -1002,12 +1107,32 @@
           }
         ]
       },
+      "generic_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
             "named": true
           }
         ]
@@ -1155,6 +1280,10 @@
             "named": true
           },
           {
+            "type": "when_statement",
+            "named": true
+          },
+          {
             "type": "while_statement",
             "named": true
           }
@@ -1181,6 +1310,10 @@
         "required": true,
         "types": [
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
             "type": "qualified_type",
             "named": true
           },
@@ -1200,6 +1333,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -1395,6 +1536,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -1706,6 +1855,231 @@
           },
           {
             "type": "unary_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "generic_parameter",
+    "named": true,
+    "fields": {
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "catch_expression",
+            "named": true
+          },
+          {
+            "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
+            "type": "multi_pointer_type",
+            "named": true
+          },
+          {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
+            "named": true
+          },
+          {
+            "type": "primitive_type",
+            "named": true
+          },
+          {
+            "type": "proc_type",
+            "named": true
+          },
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "reference_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
+            "named": true
+          },
+          {
+            "type": "try_expression",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
+            "type": "multi_pointer_type",
+            "named": true
+          },
+          {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
+            "type": "primitive_type",
+            "named": true
+          },
+          {
+            "type": "proc_type",
+            "named": true
+          },
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "reference_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "generic_parameter_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "generic_parameter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "generic_type",
+    "named": true,
+    "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_argument_list",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "qualified_type",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "generic_type_parameter",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "generic_value",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
             "named": true
           }
         ]
@@ -2048,6 +2422,14 @@
             "named": true
           },
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
             "type": "multi_pointer_type",
             "named": true
           },
@@ -2110,6 +2492,14 @@
             "named": true
           },
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
             "type": "multi_pointer_type",
             "named": true
           },
@@ -2153,6 +2543,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "generic_parameter",
+          "named": true
+        },
         {
           "type": "parameter",
           "named": true
@@ -2213,6 +2607,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -2319,6 +2721,10 @@
           "named": true
         },
         {
+          "type": "generic_value",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -2332,6 +2738,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "primitive_type",
           "named": true
         },
         {
@@ -2401,6 +2811,14 @@
             "named": true
           },
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
             "type": "multi_pointer_type",
             "named": true
           },
@@ -2433,6 +2851,16 @@
             "named": true
           }
         ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -2454,7 +2882,7 @@
     "type": "proc_type",
     "named": true,
     "fields": {
-      "backing_type": {
+      "return_type": {
         "multiple": false,
         "required": false,
         "types": [
@@ -2464,6 +2892,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -2511,6 +2947,14 @@
         },
         {
           "type": "error_union_type",
+          "named": true
+        },
+        {
+          "type": "generic_type",
+          "named": true
+        },
+        {
+          "type": "generic_type_parameter",
           "named": true
         },
         {
@@ -2571,7 +3015,7 @@
         ]
       },
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -2676,6 +3120,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -2877,6 +3329,14 @@
             "named": true
           },
           {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
+            "named": true
+          },
+          {
             "type": "multi_pointer_type",
             "named": true
           },
@@ -2979,12 +3439,32 @@
     "type": "struct_declaration",
     "named": true,
     "fields": {
+      "generic_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
             "named": true
           }
         ]
@@ -3017,6 +3497,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "generic_type",
+            "named": true
+          },
           {
             "type": "qualified_type",
             "named": true
@@ -3261,6 +3745,16 @@
     "type": "type_alias",
     "named": true,
     "fields": {
+      "generic_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -3281,6 +3775,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -3316,6 +3818,16 @@
             "named": true
           }
         ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -3328,6 +3840,89 @@
         },
         {
           "type": "visibility",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_argument_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "catch_expression",
+          "named": true
+        },
+        {
+          "type": "error_union_type",
+          "named": true
+        },
+        {
+          "type": "generic_type",
+          "named": true
+        },
+        {
+          "type": "generic_type_parameter",
+          "named": true
+        },
+        {
+          "type": "multi_pointer_type",
+          "named": true
+        },
+        {
+          "type": "pointer_type",
+          "named": true
+        },
+        {
+          "type": "postfix_expression",
+          "named": true
+        },
+        {
+          "type": "primary_expression",
+          "named": true
+        },
+        {
+          "type": "primitive_type",
+          "named": true
+        },
+        {
+          "type": "proc_type",
+          "named": true
+        },
+        {
+          "type": "qualified_type",
+          "named": true
+        },
+        {
+          "type": "reference_type",
+          "named": true
+        },
+        {
+          "type": "slice_type",
+          "named": true
+        },
+        {
+          "type": "try_expression",
+          "named": true
+        },
+        {
+          "type": "type_identifier",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -3354,7 +3949,63 @@
             "named": false
           },
           {
+            "type": "has_field",
+            "named": false
+          },
+          {
+            "type": "is_array",
+            "named": false
+          },
+          {
+            "type": "is_bool",
+            "named": false
+          },
+          {
+            "type": "is_enum",
+            "named": false
+          },
+          {
+            "type": "is_float",
+            "named": false
+          },
+          {
+            "type": "is_int",
+            "named": false
+          },
+          {
+            "type": "is_pointer",
+            "named": false
+          },
+          {
+            "type": "is_ref",
+            "named": false
+          },
+          {
+            "type": "is_signed",
+            "named": false
+          },
+          {
+            "type": "is_slice",
+            "named": false
+          },
+          {
+            "type": "is_struct",
+            "named": false
+          },
+          {
+            "type": "is_union",
+            "named": false
+          },
+          {
+            "type": "is_unsigned",
+            "named": false
+          },
+          {
             "type": "size_of",
+            "named": false
+          },
+          {
+            "type": "type_name",
             "named": false
           },
           {
@@ -3373,6 +4024,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -3522,12 +4181,32 @@
     "type": "union_declaration",
     "named": true,
     "fields": {
+      "generic_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "where": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "where_clause",
             "named": true
           }
         ]
@@ -3556,6 +4235,16 @@
     "type": "var_declaration",
     "named": true,
     "fields": {
+      "generic_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "generic_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "kind": {
         "multiple": false,
         "required": true,
@@ -3608,6 +4297,14 @@
           },
           {
             "type": "error_union_type",
+            "named": true
+          },
+          {
+            "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "generic_type_parameter",
             "named": true
           },
           {
@@ -3696,6 +4393,101 @@
     "fields": {}
   },
   {
+    "type": "when_statement",
+    "named": true,
+    "fields": {
+      "alternative": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          },
+          {
+            "type": "when_statement",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "catch_expression",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
+            "named": true
+          },
+          {
+            "type": "try_expression",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "block",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "where_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "catch_expression",
+          "named": true
+        },
+        {
+          "type": "postfix_expression",
+          "named": true
+        },
+        {
+          "type": "primary_expression",
+          "named": true
+        },
+        {
+          "type": "try_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "while_statement",
     "named": true,
     "fields": {
@@ -3758,6 +4550,10 @@
     "named": false
   },
   {
+    "type": "$",
+    "named": false
+  },
+  {
     "type": "%",
     "named": false
   },
@@ -3795,6 +4591,10 @@
   },
   {
     "type": "+",
+    "named": false
+  },
+  {
+    "type": "++",
     "named": false
   },
   {
@@ -4072,6 +4872,10 @@
     "named": false
   },
   {
+    "type": "has_field",
+    "named": false
+  },
+  {
     "type": "i16",
     "named": false
   },
@@ -4102,6 +4906,54 @@
   {
     "type": "integer_literal",
     "named": true
+  },
+  {
+    "type": "is_array",
+    "named": false
+  },
+  {
+    "type": "is_bool",
+    "named": false
+  },
+  {
+    "type": "is_enum",
+    "named": false
+  },
+  {
+    "type": "is_float",
+    "named": false
+  },
+  {
+    "type": "is_int",
+    "named": false
+  },
+  {
+    "type": "is_pointer",
+    "named": false
+  },
+  {
+    "type": "is_ref",
+    "named": false
+  },
+  {
+    "type": "is_signed",
+    "named": false
+  },
+  {
+    "type": "is_slice",
+    "named": false
+  },
+  {
+    "type": "is_struct",
+    "named": false
+  },
+  {
+    "type": "is_union",
+    "named": false
+  },
+  {
+    "type": "is_unsigned",
+    "named": false
   },
   {
     "type": "isize",
@@ -4185,6 +5037,10 @@
     "named": false
   },
   {
+    "type": "type_name",
+    "named": false
+  },
+  {
     "type": "u16",
     "named": false
   },
@@ -4222,6 +5078,14 @@
   },
   {
     "type": "void",
+    "named": false
+  },
+  {
+    "type": "when",
+    "named": false
+  },
+  {
+    "type": "where",
     "named": false
   },
   {

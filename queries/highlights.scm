@@ -48,8 +48,11 @@
 [
   "if"
   "else"
+  "when"
   "switch"
 ] @keyword.control.conditional
+
+"where" @keyword.control
 
 [
   "for"
@@ -74,7 +77,7 @@
 ] @keyword.operator
 
 ; ============================================================================
-; Types & Namespaces
+; Types, Generics & Namespaces
 ; ============================================================================
 (primitive_type) @type.builtin
 (type_identifier (identifier) @type)
@@ -86,10 +89,24 @@
 (struct_declaration name: (identifier) @type)
 (union_declaration name: (identifier) @type)
 (enum_declaration name: (identifier) @type)
+(enum_declaration backing_type: "error" @type.builtin)
 ((enum_declaration
   backing_type: (type_identifier (identifier) @type.builtin))
   (#eq? @type.builtin "error"))
 (type_alias name: (identifier) @type)
+
+; Generic parameters & values ($T, $N)
+(generic_parameter
+  "$" @punctuation.special
+  name: (identifier) @type.parameter)
+
+(generic_type_parameter
+  "$" @punctuation.special
+  name: (identifier) @type.parameter)
+
+(generic_value
+  "$" @punctuation.special
+  name: (identifier) @type.parameter)
 
 ; Enum variants
 (enum_variant name: (identifier) @type.enum.variant)
@@ -145,7 +162,7 @@
         (identifier) @namespace)
       field: (identifier) @function)))
 
-; Builtins (@cast, @bit_cast, @size_of, @align_of, @assert, @min, @max, ...)
+; Builtins (@cast, @bit_cast, @size_of, @is_int, @has_field, @compile_error, ...)
 (type_builtin_call
   "@" @function.builtin
   name: _ @function.builtin)
@@ -154,7 +171,7 @@
   "@" @function.builtin
   name: (identifier) @function.builtin)
 
-; Tags (#link, #cname, #c_struct, #align, #export)
+; Tags (#link, #cname, #c_struct, #align, #export, #test)
 (tag
   "#" @keyword.directive
   name: (identifier) @keyword.directive)
@@ -175,6 +192,7 @@
 ; ============================================================================
 [
   "+"
+  "++"
   "-"
   "*"
   "/"

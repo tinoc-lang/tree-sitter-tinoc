@@ -39,6 +39,7 @@ export default grammar({
   conflicts: $ => [
     [$.qualified_type, $.primary_expression],
     [$.type_identifier, $.primary_expression],
+    [$.generic_type_parameter, $.generic_value],
   ],
 
   rules: {
@@ -74,11 +75,41 @@ export default grammar({
 
     visibility: _ => choice('pub', 'pkg'),
 
-    // Tags: #link "m", #cname "fopen", #c_struct, #align 16, #export, #export "foo"
+    // Tags: #link "m", #cname "fopen", #c_struct, #align 16, #export, #test "name"
     tag: $ => seq(
       '#',
       field('name', $.identifier),
       optional(field('argument', choice($.string_literal, $.integer_literal))),
+    ),
+
+    // Generics: ($T, $U = i32, $N: usize = 64)
+    generic_parameter_list: $ => seq(
+      '(',
+      optional(seq(
+        commaSep1($.generic_parameter),
+        optional(','),
+      )),
+      ')',
+    ),
+
+    generic_parameter: $ => choice(
+      seq(
+        '$',
+        field('name', $.identifier),
+        ':',
+        field('type', $._type),
+        optional(seq('=', field('default', $._expression))),
+      ),
+      seq(
+        '$',
+        field('name', $.identifier),
+        optional(seq('=', field('default', $._type))),
+      ),
+    ),
+
+    where_clause: $ => seq(
+      'where',
+      commaSep1($._expression),
     ),
 
     // Imports:
@@ -171,7 +202,7 @@ export default grammar({
       $.var_declaration,
     ),
 
-    // proc foo(a: i32, ...): i32 { ... }  or  extern proc foo(...): i32;
+    // proc foo(a: i32, $T, $N: usize): $T where Numeric($T) { ... }
     proc_declaration: $ => seq(
       repeat($.tag),
       optional($.visibility),
@@ -180,6 +211,7 @@ export default grammar({
       field('name', $.identifier),
       field('parameters', $.parameter_list),
       optional(seq(':', field('return_type', $._type))),
+      optional(field('where', $.where_clause)),
       choice(
         field('body', $.block),
         ';',
@@ -189,7 +221,7 @@ export default grammar({
     parameter_list: $ => seq(
       '(',
       optional(seq(
-        commaSep1(choice($.parameter, $.variadic_parameter)),
+        commaSep1(choice($.generic_parameter, $.parameter, $.variadic_parameter)),
         optional(','),
       )),
       ')',
@@ -204,12 +236,14 @@ export default grammar({
 
     variadic_parameter: _ => '...',
 
-    // struct Foo { a: i32; pub b: u8; }  or  struct FILE;
+    // struct Vec($T) { ... }  or  struct FILE;
     struct_declaration: $ => seq(
       repeat($.tag),
       optional($.visibility),
       'struct',
       field('name', $.identifier),
+      optional(field('generic_parameters', $.generic_parameter_list)),
+      optional(field('where', $.where_clause)),
       choice(
         seq('{', repeat($.field_declaration), '}'),
         ';',
@@ -221,6 +255,8 @@ export default grammar({
       optional($.visibility),
       'union',
       field('name', $.identifier),
+      optional(field('generic_parameters', $.generic_parameter_list)),
+      optional(field('where', $.where_clause)),
       '{',
       repeat($.field_declaration),
       '}',
@@ -239,7 +275,9 @@ export default grammar({
       optional($.visibility),
       'enum',
       field('name', $.identifier),
+      optional(field('generic_parameters', $.generic_parameter_list)),
       optional(seq(':', field('backing_type', choice('error', $._type)))),
+      optional(field('where', $.where_clause)),
       '{',
       optional(seq(
         commaSep1($.enum_variant),
@@ -258,6 +296,8 @@ export default grammar({
       optional($.visibility),
       'type',
       field('name', $.identifier),
+      optional(field('generic_parameters', $.generic_parameter_list)),
+      optional(field('where', $.where_clause)),
       '=',
       field('type', $._type),
       ';',
@@ -269,6 +309,7 @@ export default grammar({
       optional('extern'),
       field('kind', choice('let', 'mut', 'const')),
       field('name', $.identifier),
+      optional(field('generic_parameters', $.generic_parameter_list)),
       optional(seq(':', field('type', $._type))),
       optional(seq(
         field('operator', choice('=', '.=')),
@@ -283,6 +324,8 @@ export default grammar({
     _type: $ => choice(
       $.error_union_type,
       $.primitive_type,
+      $.generic_type_parameter,
+      $.generic_type,
       $.pointer_type,
       $.reference_type,
       $.slice_type,
@@ -294,7 +337,7 @@ export default grammar({
     ),
 
     error_union_type: $ => prec.right(seq(
-      field('error', choice($.qualified_type, $.type_identifier)),
+      field('error', choice($.generic_type, $.qualified_type, $.type_identifier)),
       '!',
       field('ok', $._type),
     )),
@@ -309,11 +352,27 @@ export default grammar({
       'c_char', 'c_schar', 'c_uchar',
     ),
 
+    generic_type_parameter: $ => seq('$', field('name', $.identifier)),
+
+    generic_type: $ => seq(
+      field('type', choice($.qualified_type, $.type_identifier)),
+      field('arguments', $.type_argument_list),
+    ),
+
+    type_argument_list: $ => seq(
+      '(',
+      optional(seq(
+        commaSep1(choice($._type, $._expression)),
+        optional(','),
+      )),
+      ')',
+    ),
+
     pointer_type: $ => seq('*', optional('mut'), field('element', $._type)),
     reference_type: $ => seq('&', optional('mut'), field('element', $._type)),
-    slice_type: $ => seq('[', ']', optional('mut'), field('element', $._type)),
+    slice_type: $ => prec(1, seq('[', ']', optional('mut'), field('element', $._type))),
     multi_pointer_type: $ => seq('[', '*', ']', optional('mut'), field('element', $._type)),
-    array_type: $ => seq('[', field('size', $._expression), ']', field('element', $._type)),
+    array_type: $ => prec(1, seq('[', field('size', $._expression), ']', field('element', $._type))),
 
     proc_type: $ => seq(
       'proc',
@@ -323,13 +382,12 @@ export default grammar({
         optional(','),
       )),
       ')',
-      optional(seq(':', field('backing_type', $._type))),
+      optional(seq(':', field('return_type', $._type))),
     ),
 
     qualified_type: $ => seq(
       field('module', $.identifier),
-      '.',
-      field('name', $.identifier),
+      repeat1(seq('.', field('name', $.identifier))),
     ),
 
     type_identifier: $ => $.identifier,
@@ -339,10 +397,11 @@ export default grammar({
     // ------------------------------------------------------------------------
     block: $ => seq('{', repeat($._statement), '}'),
 
-        _statement: $ => choice(
+    _statement: $ => choice(
       $.block,
       $.var_declaration,
       $.if_statement,
+      $.when_statement,
       $.while_statement,
       $.loop_statement,
       $.for_statement,
@@ -363,6 +422,16 @@ export default grammar({
       optional(seq(
         'else',
         field('alternative', choice($.if_statement, $.block)),
+      )),
+    ),
+
+    when_statement: $ => seq(
+      'when',
+      field('condition', $._expression),
+      field('consequence', $.block),
+      optional(seq(
+        'else',
+        field('alternative', choice($.when_statement, $.block)),
       )),
     ),
 
@@ -437,7 +506,7 @@ export default grammar({
       )),
     ),
 
-        defer_statement: $ => seq(
+    defer_statement: $ => seq(
       'defer',
       field('body', $._statement),
     ),
@@ -451,7 +520,6 @@ export default grammar({
     return_statement: $ => seq('return', optional(field('value', $._expression)), ';'),
     break_statement: $ => seq('break', optional(field('value', $._expression)), ';'),
     continue_statement: _ => seq('continue', ';'),
-
 
     assignment_expression: $ => seq(
       field('left', $._expression),
@@ -475,7 +543,7 @@ export default grammar({
     // ------------------------------------------------------------------------
     // Expressions
     // ------------------------------------------------------------------------
-        _expression: $ => choice(
+    _expression: $ => choice(
       $.catch_expression,
       $.try_expression,
       $.binary_expression,
@@ -505,7 +573,7 @@ export default grammar({
       prec.left(PREC.bit_xor, seq(field('left', $._expression), field('operator', '^'), field('right', $._expression))),
       prec.left(PREC.bit_and, seq(field('left', $._expression), field('operator', '&'), field('right', $._expression))),
       prec.left(PREC.shift, seq(field('left', $._expression), field('operator', choice('<<', '>>')), field('right', $._expression))),
-      prec.left(PREC.add, seq(field('left', $._expression), field('operator', choice('+', '-')), field('right', $._expression))),
+      prec.left(PREC.add, seq(field('left', $._expression), field('operator', choice('+', '-', '++')), field('right', $._expression))),
       prec.left(PREC.mul, seq(field('left', $._expression), field('operator', choice('*', '/', '%')), field('right', $._expression))),
     ),
 
@@ -551,7 +619,13 @@ export default grammar({
     argument_list: $ => seq(
       '(',
       optional(seq(
-        commaSep1($._expression),
+        commaSep1(choice(
+          $._expression,
+          $.pointer_type,
+          $.multi_pointer_type,
+          $.slice_type,
+          $.proc_type,
+        )),
         optional(','),
       )),
       ')',
@@ -580,6 +654,8 @@ export default grammar({
       $.char_literal,
       $.boolean_literal,
       $.null_literal,
+      $.generic_value,
+      prec(-1, $.primitive_type),
       $.type_builtin_call,
       $.builtin_call,
       $.anon_struct_literal,
@@ -591,12 +667,13 @@ export default grammar({
       alias('raw', $.identifier),
     ),
 
-        // Builtins that take a type as their first argument:
-    // @cast(T, x), @bit_cast(T, x), @va_arg(T, &mut ap), @size_of(T), @align_of(T)
+    generic_value: $ => seq('$', field('name', $.identifier)),
+
+    // Builtins that take a type as their first argument
     type_builtin_call: $ => choice(
       seq(
         '@',
-        field('name', choice('cast', 'bit_cast', 'va_arg')),
+        field('name', choice('cast', 'bit_cast', 'va_arg', 'has_field')),
         '(',
         field('type', $._type),
         ',',
@@ -606,7 +683,12 @@ export default grammar({
       ),
       seq(
         '@',
-        field('name', choice('size_of', 'align_of')),
+        field('name', choice(
+          'size_of', 'align_of', 'type_name',
+          'is_int', 'is_float', 'is_signed', 'is_unsigned',
+          'is_bool', 'is_pointer', 'is_ref', 'is_slice',
+          'is_array', 'is_struct', 'is_union', 'is_enum',
+        )),
         '(',
         field('type', $._type),
         optional(','),
@@ -614,7 +696,7 @@ export default grammar({
       ),
     ),
 
-    // Expression builtins: @min, @max, @clamp, @abs, @assert
+    // Expression builtins: @min, @max, @clamp, @abs, @assert, @assert_eq, @compile_error
     builtin_call: $ => seq(
       '@',
       field('name', $.identifier),
@@ -632,9 +714,9 @@ export default grammar({
       '}',
     ),
 
-    // Point { .x = 1, .y = 2 }
+    // Point { .x = 1, .y = 2 } or Person(str, i32) { .first = "a", .second = 1 }
     struct_literal: $ => prec(-1, seq(
-      field('type', choice($.qualified_type, $.type_identifier)),
+      field('type', choice($.generic_type, $.qualified_type, $.type_identifier)),
       '{',
       optional(seq(
         commaSep1($.field_initializer),
@@ -653,12 +735,12 @@ export default grammar({
     // .Normal, .Insert
     enum_literal: $ => seq('.', field('variant', $.identifier)),
 
-    // [1, 2, 3]
+    // [1, 2, 3], [0; 16], or []
     array_literal: $ => seq(
       '[',
-      optional(seq(
-        commaSep1($._expression),
-        optional(','),
+      optional(choice(
+        seq(field('value', $._expression), ';', field('count', $._expression)),
+        seq(commaSep1($._expression), optional(',')),
       )),
       ']',
     ),

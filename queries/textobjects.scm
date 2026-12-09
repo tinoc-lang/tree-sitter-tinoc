@@ -9,9 +9,13 @@
 
 ; Parameters & arguments (maa / mia)
 (parameter) @parameter.inside
+(generic_parameter) @parameter.inside
 (variadic_parameter) @parameter.inside
 
 (argument_list
+  (_) @parameter.inside)
+
+(type_argument_list
   (_) @parameter.inside)
 
 ; Struct / enum entries
@@ -25,4 +29,4 @@
 (line_comment) @comment.inside
 (line_comment)+ @comment.around
 (block_comment) @comment.inside
-(block_comment) @comment.around
+(block_comment)+ @comment.around
