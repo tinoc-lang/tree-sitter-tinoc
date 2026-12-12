@@ -1,0 +1,41 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "tncc",
+      "camelcase": "Tncc",
+      "title": "Tinoc Config (TNCC)",
+      "scope": "source.tncc",
+      "file-types": [
+        "tncc",
+        "lock"
+      ],
+      "injection-regex": "^tncc$",
+      "class-name": "TreeSitterTncc"
+    }
+  ],
+  "metadata": {
+    "version": "0.3.0",
+    "license": "MIT",
+    "description": "Tinoc config (.tncc / tinoc.lock) grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Prathmesh S. Barot",
+        "email": "pbarot2009@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/tinoc-lang/tree-sitter-tinoc"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": false,
+    "java": false,
+    "node": false,
+    "python": false,
+    "rust": false,
+    "swift": false,
+    "zig": false
+  }
+}

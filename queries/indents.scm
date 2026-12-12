@@ -11,6 +11,8 @@
   (struct_literal)
   (array_literal)
   (parameter_list)
+  (generic_parameter_list)
+  (type_argument_list)
   (argument_list)
 ] @indent
 
@@ -19,3 +21,12 @@
   ")"
   "]"
 ] @outdent
+
+[
+  (if_statement)
+  (when_statement)
+  (while_statement)
+  (loop_statement)
+  (for_statement)
+  (switch_arm)
+] @extend

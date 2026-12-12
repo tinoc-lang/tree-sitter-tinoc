@@ -29,6 +29,7 @@ export default grammar({
 
   extras: $ => [
     /\s/,
+    $.module_doc_comment,
     $.doc_comment,
     $.line_comment,
     $.block_comment,
@@ -40,6 +41,7 @@ export default grammar({
     [$.qualified_type, $.primary_expression],
     [$.type_identifier, $.primary_expression],
     [$.generic_type_parameter, $.generic_value],
+    [$.proc_declaration, $.type_identifier],
   ],
 
   rules: {
@@ -48,9 +50,16 @@ export default grammar({
     // ------------------------------------------------------------------------
     // Comments
     // ------------------------------------------------------------------------
-    doc_comment: _ => token(prec(1, /\/\/\/([^\/\n][^\n]*)?/)),
+    module_doc_comment: _ => token(/\/\/!([^!\n][^\n]*)?/),
 
-    line_comment: _ => token(seq('//', /[^\n]*/)),
+    doc_comment: _ => token(/\/\/\/([^\/\n][^\n]*)?/),
+
+    line_comment: _ => token(choice(
+      /\/\/\/[\/]+[^\n]*/,
+      /\/\/!![^\n]*/,
+      /\/\/[^\/!\n][^\n]*/,
+      '//',
+    )),
 
     block_comment: _ => token(seq(
       '/*',
@@ -122,10 +131,14 @@ export default grammar({
     import_declaration: $ => seq(
       optional($.visibility),
       'import',
-      field('path', $.import_path),
       choice(
-        $.import_group,
         seq(
+          field('path', choice($.import_path, repeat1(choice('.', '..')))),
+          $.import_group,
+          optional(';'),
+        ),
+        seq(
+          field('path', $.import_path),
           optional($._import_tail),
           ';',
         ),
@@ -202,13 +215,37 @@ export default grammar({
       $.var_declaration,
     ),
 
-    // proc foo(a: i32, $T, $N: usize): $T where Numeric($T) { ... }
+    // Receiver parameter: (v: Vec2), (v: &mut Vec2), (s: &FixedStack($T, $N))
+    receiver_parameter: $ => seq(
+      '(',
+      field('name', $.identifier),
+      ':',
+      field('type', $._type),
+      ')',
+    ),
+
+    // Free proc:          proc foo(a: i32, $T): $T { ... }
+    // Receiver proc:      proc (v: &mut Vec2) scale(s: f32): void { ... }
+    // Associated proc:    proc Vec2.new(x: f32, y: f32): Vec2 { ... }
+    // Generic assoc proc: proc FixedStack($T, $N: usize).init(): FixedStack($T, $N) where $N > 0 { ... }
     proc_declaration: $ => seq(
       repeat($.tag),
       optional($.visibility),
       optional('extern'),
       'proc',
-      field('name', $.identifier),
+      choice(
+        seq(
+          field('receiver', $.receiver_parameter),
+          field('name', $.identifier),
+        ),
+        seq(
+          field('owner', $.type_identifier),
+          optional(field('owner_generic_parameters', $.generic_parameter_list)),
+          '.',
+          field('name', $.identifier),
+        ),
+        field('name', $.identifier),
+      ),
       field('parameters', $.parameter_list),
       optional(seq(':', field('return_type', $._type))),
       optional(field('where', $.where_clause)),
@@ -415,7 +452,7 @@ export default grammar({
       $.expression_statement,
     ),
 
-    if_statement: $ => seq(
+    if_statement: $ => prec.right(seq(
       'if',
       field('condition', $._expression),
       field('consequence', $.block),
@@ -423,9 +460,9 @@ export default grammar({
         'else',
         field('alternative', choice($.if_statement, $.block)),
       )),
-    ),
+    )),
 
-    when_statement: $ => seq(
+    when_statement: $ => prec.right(seq(
       'when',
       field('condition', $._expression),
       field('consequence', $.block),
@@ -433,7 +470,7 @@ export default grammar({
         'else',
         field('alternative', choice($.when_statement, $.block)),
       )),
-    ),
+    )),
 
     while_statement: $ => seq(
       'while',
@@ -498,9 +535,17 @@ export default grammar({
       '=>',
       field('body', choice(
         seq($.block, optional(',')),
+        $.defer_statement,
+        $.errdefer_statement,
         $.return_statement,
         $.break_statement,
         $.continue_statement,
+        $.if_statement,
+        $.when_statement,
+        $.while_statement,
+        $.loop_statement,
+        $.for_statement,
+        $.switch_statement,
         $.assignment_statement,
         seq($._expression, optional(choice(',', ';'))),
       )),
@@ -622,8 +667,11 @@ export default grammar({
         commaSep1(choice(
           $._expression,
           $.pointer_type,
+          $.reference_type,
           $.multi_pointer_type,
           $.slice_type,
+          $.array_type,
+          $.error_union_type,
           $.proc_type,
         )),
         optional(','),

@@ -1,6 +1,9 @@
 [
   (block)
+  (receiver_parameter)
   (parameter_list)
+  (generic_parameter_list)
+  (type_argument_list)
   (argument_list)
   (array_literal)
   (anon_struct_literal)

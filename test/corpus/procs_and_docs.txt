@@ -1,0 +1,248 @@
+================================================================================
+Module doc comments, doc comments, and section dividers
+================================================================================
+
+//! Module documentation
+//!   - Bullet item
+
+//!! Regular banner comment (not a module doc)
+//// Regular section divider (not a doc comment)
+
+/// Item doc comment
+pub const X: i32 = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_doc_comment)
+  (module_doc_comment)
+  (line_comment)
+  (line_comment)
+  (doc_comment)
+  (var_declaration
+    (visibility)
+    (identifier)
+    (primitive_type)
+    (primary_expression
+      (integer_literal))))
+
+================================================================================
+Associated procedures and generic associated procedures
+================================================================================
+
+pub proc Vec2.new(x: f32, y: f32): Vec2 {
+    return .{ .x = x, .y = y };
+}
+
+pub proc FixedStack($T, $N: usize).init(): FixedStack($T, $N) where $N > 0 {
+    return .{};
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    (visibility)
+    owner: (type_identifier
+      (identifier))
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (parameter
+        name: (identifier)
+        type: (primitive_type)))
+    return_type: (type_identifier
+      (identifier))
+    body: (block
+      (return_statement
+        value: (primary_expression
+          (anon_struct_literal
+            (field_initializer
+              name: (identifier)
+              value: (primary_expression
+                (identifier)))
+            (field_initializer
+              name: (identifier)
+              value: (primary_expression
+                (identifier))))))))
+  (proc_declaration
+    (visibility)
+    owner: (type_identifier
+      (identifier))
+    owner_generic_parameters: (generic_parameter_list
+      (generic_parameter
+        name: (identifier))
+      (generic_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (generic_type
+      type: (type_identifier
+        (identifier))
+      arguments: (type_argument_list
+        (generic_type_parameter
+          name: (identifier))
+        (primary_expression
+          (generic_value
+            name: (identifier)))))
+    where: (where_clause
+      (binary_expression
+        left: (primary_expression
+          (generic_value
+            name: (identifier)))
+        right: (primary_expression
+          (integer_literal))))
+    body: (block
+      (return_statement
+        value: (primary_expression
+          (anon_struct_literal))))))
+
+================================================================================
+All five receiver procedure modes and generic receiver
+================================================================================
+
+pub proc (v: Vec2) by_val(): f32 { return v.x; }
+pub proc (v: &Vec2) by_ref(): f32 { return v.&.x; }
+pub proc (v: &mut Vec2) scale(s: f32): void { v.&.x *= s; }
+pub proc (v: *Vec2) by_ptr(): f32 { return v.*.x; }
+pub proc (v: *mut Vec2) zero(): void { v.*.x = 0.0; }
+pub proc (s: &FixedStack($T, $N)) count(): usize where $N > 0 { return s.&.len; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (type_identifier
+        (identifier)))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (return_statement
+        value: (postfix_expression
+          (field_expression
+            object: (primary_expression
+              (identifier))
+            field: (identifier))))))
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (reference_type
+        element: (type_identifier
+          (identifier))))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (return_statement
+        value: (postfix_expression
+          (field_expression
+            object: (postfix_expression
+              (deref_expression
+                operand: (primary_expression
+                  (identifier))))
+            field: (identifier))))))
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (reference_type
+        element: (type_identifier
+          (identifier))))
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (primitive_type)))
+    return_type: (primitive_type)
+    body: (block
+      (assignment_statement
+        left: (postfix_expression
+          (field_expression
+            object: (postfix_expression
+              (deref_expression
+                operand: (primary_expression
+                  (identifier))))
+            field: (identifier)))
+        right: (primary_expression
+          (identifier)))))
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (pointer_type
+        element: (type_identifier
+          (identifier))))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (return_statement
+        value: (postfix_expression
+          (field_expression
+            object: (postfix_expression
+              (deref_expression
+                operand: (primary_expression
+                  (identifier))))
+            field: (identifier))))))
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (pointer_type
+        element: (type_identifier
+          (identifier))))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (assignment_statement
+        left: (postfix_expression
+          (field_expression
+            object: (postfix_expression
+              (deref_expression
+                operand: (primary_expression
+                  (identifier))))
+            field: (identifier)))
+        right: (primary_expression
+          (float_literal)))))
+  (proc_declaration
+    (visibility)
+    receiver: (receiver_parameter
+      name: (identifier)
+      type: (reference_type
+        element: (generic_type
+          type: (type_identifier
+            (identifier))
+          arguments: (type_argument_list
+            (generic_type_parameter
+              name: (identifier))
+            (primary_expression
+              (generic_value
+                name: (identifier)))))))
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    where: (where_clause
+      (binary_expression
+        left: (primary_expression
+          (generic_value
+            name: (identifier)))
+        right: (primary_expression
+          (integer_literal))))
+    body: (block
+      (return_statement
+        value: (postfix_expression
+          (field_expression
+            object: (postfix_expression
+              (deref_expression
+                operand: (primary_expression
+                  (identifier))))
+            field: (identifier)))))))

@@ -14,19 +14,17 @@
     }
   ],
   "metadata": {
-    "version": "0.2.0",
+    "version": "0.3.0",
     "license": "MIT",
     "description": "Tinoc grammar for tree-sitter",
     "authors": [
       {
         "name": "Prathmesh S. Barot",
-        "email": "pbarot2009@gmail.com",
-        "url": ""
+        "email": "pbarot2009@gmail.com"
       }
     ],
     "links": {
-      "repository": "https://github.com/tinoc-lang/tree-sitter-tinoc",
-      "funding": ""
+      "repository": "https://github.com/tinoc-lang/tree-sitter-tinoc"
     }
   },
   "bindings": {

@@ -4,6 +4,7 @@
 (identifier) @variable
 
 ; Comments
+(module_doc_comment) @comment.line.documentation
 (doc_comment) @comment.line.documentation
 (line_comment) @comment.line
 (block_comment) @comment.block
@@ -129,9 +130,10 @@
   (#match? @constant "^[A-Z][A-Z0-9_]+$"))
 
 ; ============================================================================
-; Parameters, Captures & Fields
+; Parameters, Receivers, Captures & Fields
 ; ============================================================================
 (parameter name: (identifier) @variable.parameter)
+(receiver_parameter name: (identifier) @variable.parameter)
 (for_capture (identifier) @variable.parameter)
 (errdefer_statement capture: (identifier) @variable.parameter)
 (catch_expression capture: (identifier) @variable.parameter)
@@ -142,9 +144,15 @@
 (field_expression field: (identifier) @variable.other.member)
 
 ; ============================================================================
-; Functions, Module Calls, Builtins & Tags (AFTER fields)
+; Functions, Associated/Receiver Methods, Builtins & Tags (AFTER fields)
 ; ============================================================================
 (proc_declaration name: (identifier) @function)
+(proc_declaration
+  receiver: (receiver_parameter)
+  name: (identifier) @function.method)
+(proc_declaration
+  owner: (type_identifier (identifier) @type)
+  name: (identifier) @function.method)
 
 (call_expression
   function: (primary_expression
@@ -153,14 +161,16 @@
 (call_expression
   function: (postfix_expression
     (field_expression
-      field: (identifier) @function)))
+      field: (identifier) @function.method)))
 
-(call_expression
+; Type-qualified associated calls (e.g. Vec2.new(), Option(i32).some())
+((call_expression
   function: (postfix_expression
     (field_expression
       object: (primary_expression
-        (identifier) @namespace)
-      field: (identifier) @function)))
+        (identifier) @type)
+      field: (identifier) @function.method)))
+  (#match? @type "^[A-Z]"))
 
 ; Builtins (@cast, @bit_cast, @size_of, @is_int, @has_field, @compile_error, ...)
 (type_builtin_call

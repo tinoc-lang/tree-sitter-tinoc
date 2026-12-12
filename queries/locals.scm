@@ -11,7 +11,9 @@
 
 ; Definitions
 (proc_declaration name: (identifier) @local.definition.function)
+(receiver_parameter name: (identifier) @local.definition.variable.parameter)
 (parameter name: (identifier) @local.definition.variable.parameter)
+(generic_parameter name: (identifier) @local.definition.type)
 (var_declaration name: (identifier) @local.definition.variable)
 (for_capture (identifier) @local.definition.variable)
 (errdefer_statement capture: (identifier) @local.definition.variable)

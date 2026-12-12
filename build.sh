@@ -23,8 +23,12 @@ for arg in "$@"; do
 done
 
 if [ "$DO_GEN" -eq 1 ]; then
-    echo "[build] tree-sitter generate"
+    echo "[build] tree-sitter generate (tinoc)"
     tree-sitter generate
+    if [ -f "tncc/grammar.js" ]; then
+        echo "[build] tree-sitter generate (tncc)"
+        (cd tncc && tree-sitter generate)
+    fi
 fi
 
 CC="${CC:-}"
@@ -57,13 +61,31 @@ OUT_LIB="out/tinoc.${EXT}"
 echo "[build] ${CC} ${SHARED_FLAG} -fPIC -O2 -Isrc ${SRCS[*]} -o ${OUT_LIB}"
 "$CC" "$SHARED_FLAG" -fPIC -O2 -Isrc "${SRCS[@]}" -o "$OUT_LIB"
 
+OUT_TNCC="out/tncc.${EXT}"
+if [ -f "tncc/src/parser.c" ]; then
+    TNCC_SRCS=("tncc/src/parser.c")
+    if [ -f "tncc/src/scanner.c" ]; then
+        TNCC_SRCS+=("tncc/src/scanner.c")
+    fi
+    echo "[build] ${CC} ${SHARED_FLAG} -fPIC -O2 -Itncc/src ${TNCC_SRCS[*]} -o ${OUT_TNCC}"
+    "$CC" "$SHARED_FLAG" -fPIC -O2 -Itncc/src "${TNCC_SRCS[@]}" -o "$OUT_TNCC"
+fi
+
 if [ "$DO_TEST" -eq 1 ]; then
     PARSE_ENV=()
     if [ -n "${TERMUX_VERSION:-}" ] || [ "$(uname -o 2> /dev/null || true)" = "Android" ]; then
         PARSE_ENV=(env "CFLAGS=--target=aarch64-linux-android24")
     fi
 
-    for sample in ../tinoc_compiler/syntax/generics.tnc ../tinoc_compiler/tests/test_generics_3b.tnc; do
+    echo "[test] tree-sitter test (tinoc)"
+    "${PARSE_ENV[@]}" tree-sitter test
+
+    if [ -d "tncc/test/corpus" ]; then
+        echo "[test] tree-sitter test (tncc)"
+        (cd tncc && "${PARSE_ENV[@]}" tree-sitter test)
+    fi
+
+    for sample in ../tinoc_compiler/syntax/generics.tnc ../tinoc_compiler/tests/test_generics_3b.tnc ../tinoc_compiler/tests/test_associated_receiver_procs.tnc; do
         if [ -f "$sample" ]; then
             echo "[test] tree-sitter parse -q $sample"
             "${PARSE_ENV[@]}" tree-sitter parse -q "$sample"
@@ -71,4 +93,4 @@ if [ "$DO_TEST" -eq 1 ]; then
     done
 fi
 
-echo "[build] ok -> ${OUT_LIB}"
+echo "[build] ok -> ${OUT_LIB}, ${OUT_TNCC}"

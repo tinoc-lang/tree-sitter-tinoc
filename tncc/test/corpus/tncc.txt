@@ -1,0 +1,155 @@
+================================================================================
+Full tinoc.tncc manifest with comments, deps, workspace, and trailing commas
+================================================================================
+
+// Project manifest
+{
+    package: {
+        name: "my_app",
+        version: "0.3.0",
+        kind: "bin",
+    },
+    build: {
+        c_std: "c11",
+        opt: 2,
+        debug: true,
+        extra_flags: ["-Wall", "-Wextra"],
+    },
+    /* Dependencies */
+    deps: {
+        mathkit: { path: "../mathkit" },
+        "net-kit": { git: "https://example.com/netkit.git", tag: "v1.0.0" },
+        core: { workspace: true },
+    },
+    limits: {
+        hex: 0xFF_00,
+        bin: 0b1010_0101,
+        oct: 0o755,
+        neg: -42,
+        ratio: 3.14e-2,
+        nothing: null,
+    },
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (line_comment)
+  (object
+    (pair
+      key: (identifier)
+      value: (object
+        (pair
+          key: (identifier)
+          value: (string))
+        (pair
+          key: (identifier)
+          value: (string))
+        (pair
+          key: (identifier)
+          value: (string))))
+    (pair
+      key: (identifier)
+      value: (object
+        (pair
+          key: (identifier)
+          value: (string))
+        (pair
+          key: (identifier)
+          value: (integer))
+        (pair
+          key: (identifier)
+          value: (boolean))
+        (pair
+          key: (identifier)
+          value: (array
+            (string)
+            (string)))))
+    (block_comment)
+    (pair
+      key: (identifier)
+      value: (object
+        (pair
+          key: (identifier)
+          value: (object
+            (pair
+              key: (identifier)
+              value: (string))))
+        (pair
+          key: (string)
+          value: (object
+            (pair
+              key: (identifier)
+              value: (string))
+            (pair
+              key: (identifier)
+              value: (string))))
+        (pair
+          key: (identifier)
+          value: (object
+            (pair
+              key: (identifier)
+              value: (boolean))))))
+    (pair
+      key: (identifier)
+      value: (object
+        (pair
+          key: (identifier)
+          value: (integer))
+        (pair
+          key: (identifier)
+          value: (integer))
+        (pair
+          key: (identifier)
+          value: (integer))
+        (pair
+          key: (identifier)
+          value: (integer))
+        (pair
+          key: (identifier)
+          value: (float))
+        (pair
+          key: (identifier)
+          value: (null))))))
+
+================================================================================
+tinoc.lock lockfile with packages array and escape sequences
+================================================================================
+
+{
+    version: 1,
+    packages: [
+        {
+            name: "netkit",
+            rev: "abc123",
+            note: "line1\nline2\t\"quoted\"\x20\u{1F600}",
+        },
+    ],
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (object
+    (pair
+      key: (identifier)
+      value: (integer))
+    (pair
+      key: (identifier)
+      value: (array
+        (object
+          (pair
+            key: (identifier)
+            value: (string))
+          (pair
+            key: (identifier)
+            value: (string))
+          (pair
+            key: (identifier)
+            value: (string
+              (escape_sequence)
+              (escape_sequence)
+              (escape_sequence)
+              (escape_sequence)
+              (escape_sequence)
+              (escape_sequence))))))))

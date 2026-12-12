@@ -1,0 +1,160 @@
+================================================================================
+Imports: relative, grouped, trailing semicolon, selective, wildcard
+================================================================================
+
+import std.io;
+pub import math.vec : Vec2, dot_vec as dot;
+pkg import . { peer; sub.helper as h; };
+import ..shared.config.*;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (visibility)
+    path: (import_path
+      (identifier)
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier))
+      (import_symbol
+        name: (identifier)
+        alias: (identifier))))
+  (import_declaration
+    (visibility)
+    (import_group
+      (import_group_item
+        path: (import_path
+          (identifier)))
+      (import_group_item
+        path: (import_path
+          (identifier)
+          (identifier))
+        alias: (identifier))))
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier))))
+
+================================================================================
+Switch with defer, errdefer, range, and multi-pattern arms
+================================================================================
+
+proc f(x: i32, log: &mut i32): void {
+    switch x {
+        1, 2 => defer log.& += 10;
+        3..=5 => errdefer log.& += 20;
+        else => {}
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (parameter
+        name: (identifier)
+        type: (reference_type
+          element: (primitive_type))))
+    return_type: (primitive_type)
+    body: (block
+      (switch_statement
+        value: (primary_expression
+          (identifier))
+        (switch_arm
+          pattern: (primary_expression
+            (integer_literal))
+          pattern: (primary_expression
+            (integer_literal))
+          body: (defer_statement
+            body: (assignment_statement
+              left: (postfix_expression
+                (deref_expression
+                  operand: (primary_expression
+                    (identifier))))
+              right: (primary_expression
+                (integer_literal)))))
+        (switch_arm
+          pattern: (range_expression
+            start: (primary_expression
+              (integer_literal))
+            end: (primary_expression
+              (integer_literal)))
+          body: (errdefer_statement
+            body: (assignment_statement
+              left: (postfix_expression
+                (deref_expression
+                  operand: (primary_expression
+                    (identifier))))
+              right: (primary_expression
+                (integer_literal)))))
+        (switch_arm
+          body: (block))))))
+
+================================================================================
+Explicit type arguments in calls ([N]T, &T, E!T) and error unions
+================================================================================
+
+enum IoErr : error { NotFound, Denied }
+
+proc check(): void {
+    let a = size_of_type([4]i32);
+    let b = size_of_type(&i32);
+    let c = size_of_type(IoErr!i32);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    name: (identifier)
+    (enum_variant
+      name: (identifier))
+    (enum_variant
+      name: (identifier)))
+  (proc_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (call_expression
+            function: (primary_expression
+              (identifier))
+            arguments: (argument_list
+              (array_type
+                size: (primary_expression
+                  (integer_literal))
+                element: (primitive_type))))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (call_expression
+            function: (primary_expression
+              (identifier))
+            arguments: (argument_list
+              (reference_type
+                element: (primitive_type))))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (call_expression
+            function: (primary_expression
+              (identifier))
+            arguments: (argument_list
+              (error_union_type
+                error: (type_identifier
+                  (identifier))
+                ok: (primitive_type)))))))))
