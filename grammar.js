@@ -258,7 +258,7 @@ export default grammar({
     parameter_list: $ => seq(
       '(',
       optional(seq(
-        commaSep1(choice($.generic_parameter, $.parameter, $.variadic_parameter)),
+        commaSep1(choice($.generic_parameter, $.parameter, $.variadic_pack_parameter, $.variadic_parameter)),
         optional(','),
       )),
       ')',
@@ -269,6 +269,13 @@ export default grammar({
       field('name', $.identifier),
       ':',
       field('type', $._type),
+    ),
+
+    variadic_pack_parameter: $ => seq(
+      field('name', $.identifier),
+      ':',
+      '...',
+      field('type', $.generic_type_parameter),
     ),
 
     variadic_parameter: _ => '...',
@@ -439,6 +446,7 @@ export default grammar({
       $.var_declaration,
       $.if_statement,
       $.when_statement,
+      $.when_for_statement,
       $.while_statement,
       $.loop_statement,
       $.for_statement,
@@ -471,6 +479,15 @@ export default grammar({
         field('alternative', choice($.when_statement, $.block)),
       )),
     )),
+
+    when_for_statement: $ => seq(
+      'when',
+      'for',
+      field('iterable', $._expression),
+      '->',
+      field('capture', $.for_capture),
+      field('body', $.block),
+    ),
 
     while_statement: $ => seq(
       'while',
@@ -542,6 +559,7 @@ export default grammar({
         $.continue_statement,
         $.if_statement,
         $.when_statement,
+        $.when_for_statement,
         $.while_statement,
         $.loop_statement,
         $.for_statement,
@@ -665,6 +683,7 @@ export default grammar({
       '(',
       optional(seq(
         commaSep1(choice(
+          $.spread_argument,
           $._expression,
           $.pointer_type,
           $.reference_type,
@@ -677,6 +696,11 @@ export default grammar({
         optional(','),
       )),
       ')',
+    ),
+
+    spread_argument: $ => seq(
+      '...',
+      field('value', $._expression),
     ),
 
     index_expression: $ => prec.left(PREC.postfix, seq(
@@ -732,7 +756,7 @@ export default grammar({
       seq(
         '@',
         field('name', choice(
-          'size_of', 'align_of', 'type_name',
+          'size_of', 'align_of', 'type_name', 'fields_of',
           'is_int', 'is_float', 'is_signed', 'is_unsigned',
           'is_bool', 'is_pointer', 'is_ref', 'is_slice',
           'is_array', 'is_struct', 'is_union', 'is_enum',
@@ -744,7 +768,7 @@ export default grammar({
       ),
     ),
 
-    // Expression builtins: @min, @max, @clamp, @abs, @assert, @assert_eq, @compile_error
+    // Expression builtins: @min, @max, @clamp, @abs, @assert, @assert_eq, @compile_error, @field, @enum_name, @error_name
     builtin_call: $ => seq(
       '@',
       field('name', $.identifier),

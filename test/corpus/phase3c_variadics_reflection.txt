@@ -1,0 +1,126 @@
+================================================================================
+Variadic generic packs, when for, and spread forwarding
+================================================================================
+
+pub proc forward(prefix: str, args: ...$Args): usize where args.len > 0 {
+    when for args -> item, idx {
+        let _ = idx;
+        let _ = item;
+    }
+    return helper(prefix, ...args);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    (visibility)
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (variadic_pack_parameter
+        name: (identifier)
+        type: (generic_type_parameter
+          name: (identifier))))
+    return_type: (primitive_type)
+    where: (where_clause
+      (binary_expression
+        left: (postfix_expression
+          (field_expression
+            object: (primary_expression
+              (identifier))
+            field: (identifier)))
+        right: (primary_expression
+          (integer_literal))))
+    body: (block
+      (when_for_statement
+        iterable: (primary_expression
+          (identifier))
+        capture: (for_capture
+          (identifier)
+          (identifier))
+        body: (block
+          (var_declaration
+            name: (identifier)
+            value: (primary_expression
+              (identifier)))
+          (var_declaration
+            name: (identifier)
+            value: (primary_expression
+              (identifier)))))
+      (return_statement
+        value: (postfix_expression
+          (call_expression
+            function: (primary_expression
+              (identifier))
+            arguments: (argument_list
+              (primary_expression
+                (identifier))
+              (spread_argument
+                value: (primary_expression
+                  (identifier))))))))))
+
+================================================================================
+Compile-time reflection (@fields_of, @field, @enum_name)
+================================================================================
+
+pub proc dump(val: $T, c: Color): str {
+    when for @fields_of($T) -> f, idx {
+        let _ = idx;
+        let _ = @field(val, f.name);
+    }
+    return @enum_name(c);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    (visibility)
+    name: (identifier)
+    parameters: (parameter_list
+      (parameter
+        name: (identifier)
+        type: (generic_type_parameter
+          name: (identifier)))
+      (parameter
+        name: (identifier)
+        type: (type_identifier
+          (identifier))))
+    return_type: (primitive_type)
+    body: (block
+      (when_for_statement
+        iterable: (primary_expression
+          (type_builtin_call
+            type: (generic_type_parameter
+              name: (identifier))))
+        capture: (for_capture
+          (identifier)
+          (identifier))
+        body: (block
+          (var_declaration
+            name: (identifier)
+            value: (primary_expression
+              (identifier)))
+          (var_declaration
+            name: (identifier)
+            value: (primary_expression
+              (builtin_call
+                name: (identifier)
+                arguments: (argument_list
+                  (primary_expression
+                    (identifier))
+                  (postfix_expression
+                    (field_expression
+                      object: (primary_expression
+                        (identifier))
+                      field: (identifier)))))))))
+      (return_statement
+        value: (primary_expression
+          (builtin_call
+            name: (identifier)
+            arguments: (argument_list
+              (primary_expression
+                (identifier)))))))))

@@ -137,7 +137,11 @@
 (for_capture (identifier) @variable.parameter)
 (errdefer_statement capture: (identifier) @variable.parameter)
 (catch_expression capture: (identifier) @variable.parameter)
+(variadic_pack_parameter
+  name: (identifier) @variable.parameter
+  "..." @punctuation.special)
 (variadic_parameter) @punctuation.special
+(spread_argument "..." @punctuation.special)
 
 (field_declaration name: (identifier) @variable.other.member)
 (field_initializer name: (identifier) @variable.other.member)

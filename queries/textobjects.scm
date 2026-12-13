@@ -18,6 +18,7 @@
 (receiver_parameter) @parameter.inside
 (parameter) @parameter.inside
 (generic_parameter) @parameter.inside
+(variadic_pack_parameter) @parameter.inside
 (variadic_parameter) @parameter.inside
 
 (argument_list

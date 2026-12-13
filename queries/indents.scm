@@ -25,6 +25,7 @@
 [
   (if_statement)
   (when_statement)
+  (when_for_statement)
   (while_statement)
   (loop_statement)
   (for_statement)

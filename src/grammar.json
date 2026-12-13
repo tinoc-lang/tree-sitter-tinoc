@@ -1106,6 +1106,10 @@
                         },
                         {
                           "type": "SYMBOL",
+                          "name": "variadic_pack_parameter"
+                        },
+                        {
+                          "type": "SYMBOL",
                           "name": "variadic_parameter"
                         }
                       ]
@@ -1129,6 +1133,10 @@
                               {
                                 "type": "SYMBOL",
                                 "name": "parameter"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "variadic_pack_parameter"
                               },
                               {
                                 "type": "SYMBOL",
@@ -1199,6 +1207,35 @@
           "content": {
             "type": "SYMBOL",
             "name": "_type"
+          }
+        }
+      ]
+    },
+    "variadic_pack_parameter": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "generic_type_parameter"
           }
         }
       ]
@@ -2563,6 +2600,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "when_for_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "while_statement"
         },
         {
@@ -2732,6 +2773,47 @@
           }
         ]
       }
+    },
+    "when_for_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "when"
+        },
+        {
+          "type": "STRING",
+          "value": "for"
+        },
+        {
+          "type": "FIELD",
+          "name": "iterable",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "->"
+        },
+        {
+          "type": "FIELD",
+          "name": "capture",
+          "content": {
+            "type": "SYMBOL",
+            "name": "for_capture"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "block"
+          }
+        }
+      ]
     },
     "while_statement": {
       "type": "SEQ",
@@ -3194,6 +3276,10 @@
               {
                 "type": "SYMBOL",
                 "name": "when_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "when_for_statement"
               },
               {
                 "type": "SYMBOL",
@@ -4313,6 +4399,10 @@
                       "members": [
                         {
                           "type": "SYMBOL",
+                          "name": "spread_argument"
+                        },
+                        {
+                          "type": "SYMBOL",
                           "name": "_expression"
                         },
                         {
@@ -4357,6 +4447,10 @@
                           {
                             "type": "CHOICE",
                             "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "spread_argument"
+                              },
                               {
                                 "type": "SYMBOL",
                                 "name": "_expression"
@@ -4418,6 +4512,23 @@
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "spread_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "..."
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
         }
       ]
     },
@@ -4728,6 +4839,10 @@
                   {
                     "type": "STRING",
                     "value": "type_name"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "fields_of"
                   },
                   {
                     "type": "STRING",

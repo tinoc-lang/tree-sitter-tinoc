@@ -85,7 +85,7 @@ if [ "$DO_TEST" -eq 1 ]; then
         (cd tncc && "${PARSE_ENV[@]}" tree-sitter test)
     fi
 
-    for sample in ../tinoc_compiler/syntax/generics.tnc ../tinoc_compiler/tests/test_generics_3b.tnc ../tinoc_compiler/tests/test_associated_receiver_procs.tnc; do
+    for sample in ../tinoc_compiler/syntax/generics.tnc ../tinoc_compiler/tests/test_generics_3b.tnc ../tinoc_compiler/tests/test_associated_receiver_procs.tnc ../tinoc_compiler/tests/test_phase3c.tnc ../tinoc_compiler/std/fmt.tnc ../tinoc_compiler/std/io.tnc; do
         if [ -f "$sample" ]; then
             echo "[test] tree-sitter parse -q $sample"
             "${PARSE_ENV[@]}" tree-sitter parse -q "$sample"
