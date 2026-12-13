@@ -1,0 +1,193 @@
+================================================================================
+Package-root imports (pkg, pkg.foo.bar, pkg.*, grouped pkg, pub import pkg.foo)
+================================================================================
+
+import pkg;
+import pkg.foo.bar;
+import pkg.*;
+pub import pkg.foo;
+import pkg {
+    alpha;
+    beta.gamma as bg;
+    delta : self, Item;
+    eps.*;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    path: (import_path))
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    path: (import_path))
+  (import_declaration
+    (visibility)
+    path: (import_path
+      (identifier)))
+  (import_declaration
+    path: (import_path)
+    (import_group
+      (import_group_item
+        path: (import_path
+          (identifier)))
+      (import_group_item
+        path: (import_path
+          (identifier)
+          (identifier))
+        alias: (identifier))
+      (import_group_item
+        path: (import_path
+          (identifier))
+        symbols: (import_symbol_list
+          (import_symbol
+            name: (identifier))
+          (import_symbol
+            name: (identifier))))
+      (import_group_item
+        path: (import_path
+          (identifier))))))
+
+================================================================================
+Relative grouped imports (., .., ... with optional visibility)
+================================================================================
+
+import . { a; b as bb; c : sym; d.*; }
+pub import .. { a; b; };
+pkg import ... { a; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (import_group
+      (import_group_item
+        path: (import_path
+          (identifier)))
+      (import_group_item
+        path: (import_path
+          (identifier))
+        alias: (identifier))
+      (import_group_item
+        path: (import_path
+          (identifier))
+        symbols: (import_symbol_list
+          (import_symbol
+            name: (identifier))))
+      (import_group_item
+        path: (import_path
+          (identifier)))))
+  (import_declaration
+    (visibility)
+    (import_group
+      (import_group_item
+        path: (import_path
+          (identifier)))
+      (import_group_item
+        path: (import_path
+          (identifier)))))
+  (import_declaration
+    (visibility)
+    (import_group
+      (import_group_item
+        path: (import_path
+          (identifier))))))
+
+================================================================================
+Selective imports with self and self as alias
+================================================================================
+
+import mod : self, X;
+import mod : self as alias, X;
+import std.io : self, println;
+import std.io : self as stdio, println;
+pub import .sub : self, Foo;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    path: (import_path
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier))
+      (import_symbol
+        name: (identifier))))
+  (import_declaration
+    path: (import_path
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier)
+        alias: (identifier))
+      (import_symbol
+        name: (identifier))))
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier))
+      (import_symbol
+        name: (identifier))))
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier)
+        alias: (identifier))
+      (import_symbol
+        name: (identifier))))
+  (import_declaration
+    (visibility)
+    path: (import_path
+      (identifier))
+    symbols: (import_symbol_list
+      (import_symbol
+        name: (identifier))
+      (import_symbol
+        name: (identifier)))))
+
+================================================================================
+Chained module-qualified call (std.io.println)
+================================================================================
+
+import std.io;
+
+proc main(): void {
+    std.io.println("hello");
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    path: (import_path
+      (identifier)
+      (identifier)))
+  (proc_declaration
+    name: (identifier)
+    parameters: (parameter_list)
+    return_type: (primitive_type)
+    body: (block
+      (expression_statement
+        (postfix_expression
+          (call_expression
+            function: (postfix_expression
+              (field_expression
+                object: (postfix_expression
+                  (field_expression
+                    object: (primary_expression
+                      (identifier))
+                    field: (identifier)))
+                field: (identifier)))
+            arguments: (argument_list
+              (primary_expression
+                (string_literal)))))))))

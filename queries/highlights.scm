@@ -115,6 +115,9 @@
 
 ; Imports & namespaces
 (import_path (identifier) @namespace)
+(import_path "pkg" @keyword.control.import)
+(import_declaration "..." @punctuation.delimiter)
+(import_path "..." @punctuation.delimiter)
 (import_declaration alias: (identifier) @namespace)
 (import_group_item alias: (identifier) @namespace)
 (extern_import_declaration namespace: (identifier) @namespace)
@@ -128,6 +131,14 @@
 
 ((import_symbol name: (identifier) @constant)
   (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+
+((import_symbol name: (identifier) @keyword.control.import)
+  (#eq? @keyword.control.import "self"))
+
+((import_symbol
+  name: (identifier) @_self
+  alias: (identifier) @namespace)
+  (#eq? @_self "self"))
 
 ; ============================================================================
 ; Parameters, Receivers, Captures & Fields

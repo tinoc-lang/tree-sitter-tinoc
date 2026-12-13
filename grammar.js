@@ -123,17 +123,24 @@ export default grammar({
 
     // Imports:
     //   import std.io;
+    //   import pkg;
+    //   import pkg.foo.bar;
     //   import ..shared.config;
     //   import math.matrix as mat;
-    //   import math.vec : Vec2, dot_vec as dot;
+    //   import math.vec : self, Vec2, dot_vec as dot;
+    //   import std.io : self as stdio, println;
     //   import math.constants.*;
     //   import std { mem; fmt as f; time : Instant, now; bits.*; }
+    //   import pkg { foo; bar as b; }
+    //   import . { a; b as bb; c : sym; d.*; }
+    //   import .. { a; b; }
+    //   import ... { a; }
     import_declaration: $ => seq(
       optional($.visibility),
       'import',
       choice(
         seq(
-          field('path', choice($.import_path, repeat1(choice('.', '..')))),
+          field('path', choice($.import_path, $._relative_import_prefix)),
           $.import_group,
           optional(';'),
         ),
@@ -145,10 +152,18 @@ export default grammar({
       ),
     ),
 
-    import_path: $ => seq(
-      repeat(choice('.', '..')),
-      $.identifier,
-      repeat(seq('.', $.identifier)),
+    _relative_import_prefix: _ => repeat1(choice('.', '..', '...')),
+
+    import_path: $ => choice(
+      seq(
+        'pkg',
+        repeat(seq('.', $.identifier)),
+      ),
+      seq(
+        optional($._relative_import_prefix),
+        $.identifier,
+        repeat(seq('.', $.identifier)),
+      ),
     ),
 
     _import_tail: $ => choice(

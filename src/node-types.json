@@ -67,10 +67,6 @@
           "named": true
         },
         {
-          "type": "spread_argument",
-          "named": true
-        },
-        {
           "type": "try_expression",
           "named": true
         },
@@ -716,10 +712,6 @@
           "named": true
         },
         {
-          "type": "when_for_statement",
-          "named": true
-        },
-        {
           "type": "when_statement",
           "named": true
         },
@@ -1001,10 +993,6 @@
           },
           {
             "type": "var_declaration",
-            "named": true
-          },
-          {
-            "type": "when_for_statement",
             "named": true
           },
           {
@@ -1301,10 +1289,6 @@
           },
           {
             "type": "var_declaration",
-            "named": true
-          },
-          {
-            "type": "when_for_statement",
             "named": true
           },
           {
@@ -2588,10 +2572,6 @@
           "named": true
         },
         {
-          "type": "variadic_pack_parameter",
-          "named": true
-        },
-        {
           "type": "variadic_parameter",
           "named": true
         }
@@ -3561,42 +3541,6 @@
     }
   },
   {
-    "type": "spread_argument",
-    "named": true,
-    "fields": {
-      "value": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "catch_expression",
-            "named": true
-          },
-          {
-            "type": "postfix_expression",
-            "named": true
-          },
-          {
-            "type": "primary_expression",
-            "named": true
-          },
-          {
-            "type": "try_expression",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "string_literal",
     "named": true,
     "fields": {},
@@ -3781,10 +3725,6 @@
           },
           {
             "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "when_for_statement",
             "named": true
           },
           {
@@ -4158,10 +4098,6 @@
           },
           {
             "type": "cast",
-            "named": false
-          },
-          {
-            "type": "fields_of",
             "named": false
           },
           {
@@ -4604,96 +4540,9 @@
     }
   },
   {
-    "type": "variadic_pack_parameter",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "generic_type_parameter",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "variadic_parameter",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "visibility",
     "named": true,
     "fields": {}
-  },
-  {
-    "type": "when_for_statement",
-    "named": true,
-    "fields": {
-      "body": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "block",
-            "named": true
-          }
-        ]
-      },
-      "capture": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "for_capture",
-            "named": true
-          }
-        ]
-      },
-      "iterable": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "catch_expression",
-            "named": true
-          },
-          {
-            "type": "postfix_expression",
-            "named": true
-          },
-          {
-            "type": "primary_expression",
-            "named": true
-          },
-          {
-            "type": "try_expression",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          }
-        ]
-      }
-    }
   },
   {
     "type": "when_statement",
@@ -4937,10 +4786,6 @@
     "named": false
   },
   {
-    "type": "...",
-    "named": false
-  },
-  {
     "type": "..=",
     "named": false
   },
@@ -5171,10 +5016,6 @@
     "named": false
   },
   {
-    "type": "fields_of",
-    "named": false
-  },
-  {
     "type": "float_literal",
     "named": true
   },
@@ -5387,6 +5228,10 @@
   {
     "type": "va_list",
     "named": false
+  },
+  {
+    "type": "variadic_parameter",
+    "named": true
   },
   {
     "type": "void",
