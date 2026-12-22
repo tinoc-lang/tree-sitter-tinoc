@@ -65,12 +65,12 @@ export default grammar({
       ']',
     ),
 
-    // Strings with Tinoc escape sequences
+    // Strings with standard JSON escape sequences (matches src/tncc.c)
     string: $ => seq(
       '"',
       repeat(choice(
         $.escape_sequence,
-        token.immediate(prec(1, /[^"\\\n]+/)),
+        token.immediate(prec(1, /[^"\\\r\n]+/)),
       )),
       '"',
     ),
@@ -78,9 +78,8 @@ export default grammar({
     escape_sequence: _ => token.immediate(seq(
       '\\',
       choice(
-        /[nrtabfv\\'"0]/,
-        /x[0-9a-fA-F]{2}/,
-        /u\{[0-9a-fA-F]+\}/,
+        /["\\/bfnrt]/,
+        /u[0-9a-fA-F]{4}/,
       ),
     )),
 
@@ -93,7 +92,7 @@ export default grammar({
     )),
 
     float: _ => token(choice(
-      /-?[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?/,
+      /-?[0-9][0-9_]*\.([0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?/,
       /-?[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*/,
     )),
 

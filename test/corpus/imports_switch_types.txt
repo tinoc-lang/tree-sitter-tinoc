@@ -42,13 +42,14 @@ import ..shared.config.*;
       (identifier))))
 
 ================================================================================
-Switch with defer, errdefer, range, and multi-pattern arms
+Switch with defer, errdefer, var_declaration, and multi-pattern arms
 ================================================================================
 
 proc f(x: i32, log: &mut i32): void {
     switch x {
         1, 2 => defer log.& += 10;
-        3..=5 => errdefer log.& += 20;
+        3, 4 => errdefer log.& += 20;
+        5 => let local: i32 = 9;
         else => {}
     }
 }
@@ -85,11 +86,10 @@ proc f(x: i32, log: &mut i32): void {
               right: (primary_expression
                 (integer_literal)))))
         (switch_arm
-          pattern: (range_expression
-            start: (primary_expression
-              (integer_literal))
-            end: (primary_expression
-              (integer_literal)))
+          pattern: (primary_expression
+            (integer_literal))
+          pattern: (primary_expression
+            (integer_literal))
           body: (errdefer_statement
             body: (assignment_statement
               left: (postfix_expression
@@ -98,6 +98,14 @@ proc f(x: i32, log: &mut i32): void {
                     (identifier))))
               right: (primary_expression
                 (integer_literal)))))
+        (switch_arm
+          pattern: (primary_expression
+            (integer_literal))
+          body: (var_declaration
+            name: (identifier)
+            type: (primitive_type)
+            value: (primary_expression
+              (integer_literal))))
         (switch_arm
           body: (block))))))
 

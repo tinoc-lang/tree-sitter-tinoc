@@ -30,4 +30,6 @@
   (loop_statement)
   (for_statement)
   (switch_arm)
+  (defer_statement)
+  (errdefer_statement)
 ] @extend

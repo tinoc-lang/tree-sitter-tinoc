@@ -1,6 +1,8 @@
 ; Functions (maf / mif)
+(proc_declaration) @function.around
+
 (proc_declaration
-  body: (block) @function.inside) @function.around
+  body: (block) @function.inside)
 
 ; Unit tests (#test procs — Helix mat / mit)
 ((proc_declaration
@@ -11,8 +13,22 @@
 
 ; Types: structs, unions, enums (mac / mic)
 (struct_declaration) @class.around
+(struct_declaration
+  "{"
+  (_)* @class.inside
+  "}")
+
 (union_declaration) @class.around
+(union_declaration
+  "{"
+  (_)* @class.inside
+  "}")
+
 (enum_declaration) @class.around
+(enum_declaration
+  "{"
+  (_)* @class.inside
+  "}")
 
 ; Parameters & arguments (maa / mia)
 (receiver_parameter) @parameter.inside

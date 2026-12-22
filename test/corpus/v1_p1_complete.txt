@@ -1,0 +1,364 @@
+================================================================================
+Nested block comments, literals, escapes, and tags
+================================================================================
+
+/* outer /* inner /* deep */ still outer */ done */
+#link "c"
+extern import c {
+    <stdio.h>;
+}
+
+#link "c"
+extern <stdlib.h> {
+    struct FILE;
+    const EOF: c_int;
+    #cname "snprintf"
+    proc c_snprintf(buf: [*]mut char, n: usize, fmt: c_str, ...): c_int;
+}
+
+#align 16
+pub struct Vec2 {
+    pub x: f64;
+    pub y: f64;
+}
+
+pub union Bits {
+    i: i64;
+    f: f64;
+}
+
+pub type Callback = proc(a: i32, ...): bool;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_comment)
+  (extern_import_declaration
+    (tag
+      (identifier)
+      (string_literal))
+    (identifier)
+    (system_header))
+  (extern_block
+    (tag
+      (identifier)
+      (string_literal))
+    (system_header)
+    (struct_declaration
+      (identifier))
+    (var_declaration
+      (identifier)
+      (primitive_type))
+    (proc_declaration
+      (tag
+        (identifier)
+        (string_literal))
+      (identifier)
+      (parameter_list
+        (parameter
+          (identifier)
+          (multi_pointer_type
+            (primitive_type)))
+        (parameter
+          (identifier)
+          (primitive_type))
+        (parameter
+          (identifier)
+          (primitive_type))
+        (variadic_parameter))
+      (primitive_type)))
+  (struct_declaration
+    (tag
+      (identifier)
+      (integer_literal))
+    (visibility)
+    (identifier)
+    (field_declaration
+      (visibility)
+      (identifier)
+      (primitive_type))
+    (field_declaration
+      (visibility)
+      (identifier)
+      (primitive_type)))
+  (union_declaration
+    (visibility)
+    (identifier)
+    (field_declaration
+      (identifier)
+      (primitive_type))
+    (field_declaration
+      (identifier)
+      (primitive_type)))
+  (type_alias
+    (visibility)
+    (identifier)
+    (proc_type
+      (parameter
+        (identifier)
+        (primitive_type))
+      (variadic_parameter)
+      (primitive_type))))
+
+================================================================================
+Generic error union ($E!T), control flow, loops, try/catch, slices, and when
+================================================================================
+
+proc unwrap_or($E, $T, val: $E!$T, fallback: $T): $T {
+    let ok: bool = true;
+    let ch: char = '\n';
+    let msg: str = "hi\t\x21";
+    let ptr: *const_t = nullptr;
+    let arr: [4]i32 = [0; 4];
+    let items = [1, 2, 3];
+    let elem = items[0];
+    let sl: []i32 = items[0..2];
+    let neg = -elem;
+    let par = (neg + 1);
+    let pt = Vec2 { .x = 1.0, .y = 2.0 };
+    let mod_ty: std.io.Writer = .{};
+    let ev = .Ready;
+
+    if ok {
+        while neg < 0 {
+            continue;
+        }
+    }
+
+    loop {
+        break;
+    }
+
+    for mut i: i32 = 0; i < 4; i += 1 {
+        let _ = i;
+    }
+
+    for 0..=3 -> idx {
+        let _ = idx;
+    }
+
+    when @target_os() == "linux" and @has_feature("fast") {
+        let v = try val;
+        return v;
+    } else {
+        return val catch -> err {
+            return fallback;
+        };
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (proc_declaration
+    (identifier)
+    (parameter_list
+      (generic_parameter
+        (identifier))
+      (generic_parameter
+        (identifier))
+      (parameter
+        (identifier)
+        (error_union_type
+          (generic_type_parameter
+            (identifier))
+          (generic_type_parameter
+            (identifier))))
+      (parameter
+        (identifier)
+        (generic_type_parameter
+          (identifier))))
+    (generic_type_parameter
+      (identifier))
+    (block
+      (var_declaration
+        (identifier)
+        (primitive_type)
+        (primary_expression
+          (boolean_literal)))
+      (var_declaration
+        (identifier)
+        (primitive_type)
+        (primary_expression
+          (char_literal
+            (escape_sequence))))
+      (var_declaration
+        (identifier)
+        (primitive_type)
+        (primary_expression
+          (string_literal
+            (escape_sequence)
+            (escape_sequence))))
+      (var_declaration
+        (identifier)
+        (pointer_type
+          (type_identifier
+            (identifier)))
+        (primary_expression
+          (null_literal)))
+      (var_declaration
+        (identifier)
+        (array_type
+          (primary_expression
+            (integer_literal))
+          (primitive_type))
+        (primary_expression
+          (array_literal
+            (primary_expression
+              (integer_literal))
+            (primary_expression
+              (integer_literal)))))
+      (var_declaration
+        (identifier)
+        (primary_expression
+          (array_literal
+            (primary_expression
+              (integer_literal))
+            (primary_expression
+              (integer_literal))
+            (primary_expression
+              (integer_literal)))))
+      (var_declaration
+        (identifier)
+        (postfix_expression
+          (index_expression
+            (primary_expression
+              (identifier))
+            (primary_expression
+              (integer_literal)))))
+      (var_declaration
+        (identifier)
+        (slice_type
+          (primitive_type))
+        (postfix_expression
+          (slice_expression
+            (primary_expression
+              (identifier))
+            (primary_expression
+              (integer_literal))
+            (primary_expression
+              (integer_literal)))))
+      (var_declaration
+        (identifier)
+        (unary_expression
+          (primary_expression
+            (identifier))))
+      (var_declaration
+        (identifier)
+        (primary_expression
+          (parenthesized_expression
+            (binary_expression
+              (primary_expression
+                (identifier))
+              (primary_expression
+                (integer_literal))))))
+      (var_declaration
+        (identifier)
+        (primary_expression
+          (struct_literal
+            (type_identifier
+              (identifier))
+            (field_initializer
+              (identifier)
+              (primary_expression
+                (float_literal)))
+            (field_initializer
+              (identifier)
+              (primary_expression
+                (float_literal))))))
+      (var_declaration
+        (identifier)
+        (qualified_type
+          (identifier)
+          (identifier)
+          (identifier))
+        (primary_expression
+          (anon_struct_literal)))
+      (var_declaration
+        (identifier)
+        (primary_expression
+          (enum_literal
+            (identifier))))
+      (if_statement
+        (primary_expression
+          (identifier))
+        (block
+          (while_statement
+            (binary_expression
+              (primary_expression
+                (identifier))
+              (primary_expression
+                (integer_literal)))
+            (block
+              (continue_statement)))))
+      (loop_statement
+        (block
+          (break_statement)))
+      (for_statement
+        (var_declaration
+          (identifier)
+          (primitive_type)
+          (primary_expression
+            (integer_literal)))
+        (binary_expression
+          (primary_expression
+            (identifier))
+          (primary_expression
+            (integer_literal)))
+        (assignment_expression
+          (primary_expression
+            (identifier))
+          (primary_expression
+            (integer_literal)))
+        (block
+          (var_declaration
+            (identifier)
+            (primary_expression
+              (identifier)))))
+      (for_statement
+        (range_expression
+          (primary_expression
+            (integer_literal))
+          (primary_expression
+            (integer_literal)))
+        (for_capture
+          (identifier))
+        (block
+          (var_declaration
+            (identifier)
+            (primary_expression
+              (identifier)))))
+      (when_statement
+        (binary_expression
+          (binary_expression
+            (primary_expression
+              (builtin_call
+                (identifier)
+                (argument_list)))
+            (primary_expression
+              (string_literal)))
+          (primary_expression
+            (builtin_call
+              (identifier)
+              (argument_list
+                (primary_expression
+                  (string_literal))))))
+        (block
+          (var_declaration
+            (identifier)
+            (try_expression
+              (primary_expression
+                (identifier))))
+          (return_statement
+            (primary_expression
+              (identifier))))
+        (block
+          (return_statement
+            (catch_expression
+              (primary_expression
+                (identifier))
+              (identifier)
+              (block
+                (return_statement
+                  (primary_expression
+                    (identifier)))))))))))

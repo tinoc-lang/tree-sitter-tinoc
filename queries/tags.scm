@@ -1,5 +1,7 @@
 ; Definitions
 (proc_declaration
+  !receiver
+  !owner
   name: (identifier) @name) @definition.function
 
 (proc_declaration

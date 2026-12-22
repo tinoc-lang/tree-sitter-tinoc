@@ -1,33 +1,78 @@
 ================================================================================
-Full tinoc.tncc manifest with comments, deps, workspace, and trailing commas
+Full Phase 1-6 tinoc.tncc manifest (lib, bins, build, profiles, features, target, workspace)
 ================================================================================
 
-// Project manifest
+// Tinoc Phase 1-6 project manifest
+/* Block comment */
 {
     package: {
-        name: "my_app",
-        version: "0.3.0",
+        name: "demo",
+        version: "0.4.0",
         kind: "bin",
+        entry: "src/main.tnc",
     },
+    lib: {
+        name: "demolib",
+        entry: "src/lib.tnc",
+        kind: "static",
+        emit_header: true,
+    },
+    bins: [
+        { name: "tool", entry: "src/tool.tnc" },
+    ],
+    examples: [
+        { name: "basic", entry: "examples/basic.tnc" },
+    ],
     build: {
         c_std: "c11",
-        opt: 2,
-        debug: true,
-        extra_flags: ["-Wall", "-Wextra"],
+        c_sources: ["csrc/helper.c"],
+        c_includes: ["csrc/include"],
+        pkg_config: ["zlib"],
+        script: "build.tnc",
+        links: ["m", "pthread"],
+        c_flags: ["-O2", "-Wall"],
     },
-    /* Dependencies */
+    profiles: {
+        dev: {
+            opt: 0,
+            debug_info: true,
+        },
+        release: {
+            inherits: "dev",
+            opt: 3,
+            lto: true,
+            strip: true,
+        },
+    },
+    features: {
+        default: ["fast"],
+        fast: [],
+    },
+    target: {
+        unix: {
+            c_flags: ["-DUNIX=1"],
+        },
+        "linux-x86_64": {
+            links: ["dl"],
+        },
+    },
+    fmt: {
+        style: "modern",
+        ignore: ["vendor"],
+    },
+    test: {
+        dir: "tests",
+    },
     deps: {
-        mathkit: { path: "../mathkit" },
-        "net-kit": { git: "https://example.com/netkit.git", tag: "v1.0.0" },
+        local_lib: { path: "../local_lib" },
         core: { workspace: true },
+        netkit: {
+            git: "https://github.com/tinoc-lang/netkit.git",
+            tag: "v0.1.0",
+        },
     },
-    limits: {
-        hex: 0xFF_00,
-        bin: 0b1010_0101,
-        oct: 0o755,
-        neg: -42,
-        ratio: 3.14e-2,
-        nothing: null,
+    workspace: {
+        members: ["crates/core", "crates/cli"],
     },
 }
 
@@ -35,96 +80,216 @@ Full tinoc.tncc manifest with comments, deps, workspace, and trailing commas
 
 (document
   (line_comment)
+  (block_comment)
   (object
     (pair
-      key: (identifier)
-      value: (object
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (string))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (string))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (string))))
+          (identifier)
+          (string))
+        (pair
+          (identifier)
+          (string))))
     (pair
-      key: (identifier)
-      value: (object
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (string))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (integer))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (boolean))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (array
+          (identifier)
+          (boolean))))
+    (pair
+      (identifier)
+      (array
+        (object
+          (pair
+            (identifier)
+            (string))
+          (pair
+            (identifier)
+            (string)))))
+    (pair
+      (identifier)
+      (array
+        (object
+          (pair
+            (identifier)
+            (string))
+          (pair
+            (identifier)
+            (string)))))
+    (pair
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (string))
+        (pair
+          (identifier)
+          (array
+            (string)))
+        (pair
+          (identifier)
+          (array
+            (string)))
+        (pair
+          (identifier)
+          (array
+            (string)))
+        (pair
+          (identifier)
+          (string))
+        (pair
+          (identifier)
+          (array
+            (string)
+            (string)))
+        (pair
+          (identifier)
+          (array
             (string)
             (string)))))
-    (block_comment)
     (pair
-      key: (identifier)
-      value: (object
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (object
+          (identifier)
+          (object
             (pair
-              key: (identifier)
-              value: (string))))
+              (identifier)
+              (integer))
+            (pair
+              (identifier)
+              (boolean))))
         (pair
-          key: (string)
-          value: (object
+          (identifier)
+          (object
             (pair
-              key: (identifier)
-              value: (string))
+              (identifier)
+              (string))
             (pair
-              key: (identifier)
-              value: (string))))
-        (pair
-          key: (identifier)
-          value: (object
+              (identifier)
+              (integer))
             (pair
-              key: (identifier)
-              value: (boolean))))))
+              (identifier)
+              (boolean))
+            (pair
+              (identifier)
+              (boolean))))))
     (pair
-      key: (identifier)
-      value: (object
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (integer))
+          (identifier)
+          (array
+            (string)))
         (pair
-          key: (identifier)
-          value: (integer))
+          (identifier)
+          (array))))
+    (pair
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (integer))
+          (identifier)
+          (object
+            (pair
+              (identifier)
+              (array
+                (string)))))
         (pair
-          key: (identifier)
-          value: (integer))
+          (string)
+          (object
+            (pair
+              (identifier)
+              (array
+                (string)))))))
+    (pair
+      (identifier)
+      (object
         (pair
-          key: (identifier)
-          value: (float))
+          (identifier)
+          (string))
         (pair
-          key: (identifier)
-          value: (null))))))
+          (identifier)
+          (array
+            (string)))))
+    (pair
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (string))))
+    (pair
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (object
+            (pair
+              (identifier)
+              (string))))
+        (pair
+          (identifier)
+          (object
+            (pair
+              (identifier)
+              (boolean))))
+        (pair
+          (identifier)
+          (object
+            (pair
+              (identifier)
+              (string))
+            (pair
+              (identifier)
+              (string))))))
+    (pair
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (array
+            (string)
+            (string)))))))
 
 ================================================================================
-tinoc.lock lockfile with packages array and escape sequences
+tinoc.lock lockfile with object-keyed packages, SHA-256, JSON escapes, and numbers
 ================================================================================
 
 {
     version: 1,
-    packages: [
-        {
-            name: "netkit",
-            rev: "abc123",
-            note: "line1\nline2\t\"quoted\"\x20\u{1F600}",
+    packages: {
+        netkit: {
+            git: "https://github.com/tinoc-lang/netkit.git",
+            rev: "abc123def456",
+            sha256: "e3b0c44298fc1c149afbf4c8996fb924",
+            note: "line1\nline2\t\"quoted\"\/slash\u0041",
         },
-    ],
+    },
+    meta: {
+        hex: 0xFF_00,
+        bin: 0b1010_0101,
+        oct: 0o755,
+        neg: -42,
+        ratio: 1.5e-2,
+        trailing_dot: 1.,
+        empty: null,
+        ok: true,
+    },
 }
 
 --------------------------------------------------------------------------------
@@ -132,24 +297,56 @@ tinoc.lock lockfile with packages array and escape sequences
 (document
   (object
     (pair
-      key: (identifier)
-      value: (integer))
+      (identifier)
+      (integer))
     (pair
-      key: (identifier)
-      value: (array
-        (object
-          (pair
-            key: (identifier)
-            value: (string))
-          (pair
-            key: (identifier)
-            value: (string))
-          (pair
-            key: (identifier)
-            value: (string
-              (escape_sequence)
-              (escape_sequence)
-              (escape_sequence)
-              (escape_sequence)
-              (escape_sequence)
-              (escape_sequence))))))))
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (object
+            (pair
+              (identifier)
+              (string))
+            (pair
+              (identifier)
+              (string))
+            (pair
+              (identifier)
+              (string))
+            (pair
+              (identifier)
+              (string
+                (escape_sequence)
+                (escape_sequence)
+                (escape_sequence)
+                (escape_sequence)
+                (escape_sequence)
+                (escape_sequence)))))))
+    (pair
+      (identifier)
+      (object
+        (pair
+          (identifier)
+          (integer))
+        (pair
+          (identifier)
+          (integer))
+        (pair
+          (identifier)
+          (integer))
+        (pair
+          (identifier)
+          (integer))
+        (pair
+          (identifier)
+          (float))
+        (pair
+          (identifier)
+          (float))
+        (pair
+          (identifier)
+          (null))
+        (pair
+          (identifier)
+          (boolean))))))

@@ -1,4 +1,4 @@
-module github.com/tree-sitter/tree-sitter-tinoc
+module github.com/tinoc-lang/tree-sitter-tinoc
 
 go 1.22
 

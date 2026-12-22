@@ -11,6 +11,8 @@
   (struct_literal)
   (array_literal)
   (parameter_list)
+  (generic_parameter_list)
+  (type_argument_list)
   (argument_list)
   (block_comment)
 ] @fold

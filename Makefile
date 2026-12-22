@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-tinoc
-HOMEPAGE_URL := https://github.com/tree-sitter/tree-sitter-tinoc
-VERSION := 0.1.0
+HOMEPAGE_URL := https://github.com/tinoc-lang/tree-sitter-tinoc
+VERSION := 0.4.0
 DESCRIPTION := Tinoc grammar for tree-sitter
 
 # repository

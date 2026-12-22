@@ -39,14 +39,17 @@ function Compile-Grammar($IncludeDir, $Srcs, $OutLib) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
+$BuiltLibs = @()
 $Srcs = @("src\parser.c")
 if (Test-Path "src\scanner.c") { $Srcs += "src\scanner.c" }
 Compile-Grammar "src" $Srcs "out\tinoc.dll"
+$BuiltLibs += "out\tinoc.dll"
 
 if (Test-Path "tncc\src\parser.c") {
     $TnccSrcs = @("tncc\src\parser.c")
     if (Test-Path "tncc\src\scanner.c") { $TnccSrcs += "tncc\src\scanner.c" }
     Compile-Grammar "tncc\src" $TnccSrcs "out\tncc.dll"
+    $BuiltLibs += "out\tncc.dll"
 }
 
 if ($Test) {
@@ -63,4 +66,4 @@ if ($Test) {
     }
 }
 
-Write-Host "[build] ok -> out\tinoc.dll, out\tncc.dll"
+Write-Host "[build] ok -> $($BuiltLibs -join ', ')"

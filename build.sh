@@ -57,9 +57,11 @@ if [ -f "src/scanner.c" ]; then
     SRCS+=("src/scanner.c")
 fi
 
+BUILT_LIBS=()
 OUT_LIB="out/tinoc.${EXT}"
 echo "[build] ${CC} ${SHARED_FLAG} -fPIC -O2 -Isrc ${SRCS[*]} -o ${OUT_LIB}"
 "$CC" "$SHARED_FLAG" -fPIC -O2 -Isrc "${SRCS[@]}" -o "$OUT_LIB"
+BUILT_LIBS+=("$OUT_LIB")
 
 OUT_TNCC="out/tncc.${EXT}"
 if [ -f "tncc/src/parser.c" ]; then
@@ -69,6 +71,7 @@ if [ -f "tncc/src/parser.c" ]; then
     fi
     echo "[build] ${CC} ${SHARED_FLAG} -fPIC -O2 -Itncc/src ${TNCC_SRCS[*]} -o ${OUT_TNCC}"
     "$CC" "$SHARED_FLAG" -fPIC -O2 -Itncc/src "${TNCC_SRCS[@]}" -o "$OUT_TNCC"
+    BUILT_LIBS+=("$OUT_TNCC")
 fi
 
 if [ "$DO_TEST" -eq 1 ]; then
@@ -93,4 +96,4 @@ if [ "$DO_TEST" -eq 1 ]; then
     done
 fi
 
-echo "[build] ok -> ${OUT_LIB}, ${OUT_TNCC}"
+echo "[build] ok -> ${BUILT_LIBS[*]}"

@@ -168,7 +168,7 @@ scope = "source.tncc"
 file-types = ["tncc", {{ glob = "tinoc.lock" }}]
 roots = ["tinoc.tncc", "tinoc.lock", ".tinoc", ".git"]
 grammar = "tncc"
-comment-token = "//"
+comment-tokens = ["//"]
 block-comment-tokens = {{ start = "/*", end = "*/" }}
 indent = {{ tab-width = 4, unit = "    " }}
 

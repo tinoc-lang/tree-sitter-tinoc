@@ -27,6 +27,10 @@ function commaSep1(rule) {
 export default grammar({
   name: 'tinoc',
 
+  externals: $ => [
+    $.block_comment,
+  ],
+
   extras: $ => [
     /\s/,
     $.module_doc_comment,
@@ -61,11 +65,6 @@ export default grammar({
       '//',
     )),
 
-    block_comment: _ => token(seq(
-      '/*',
-      /[^*]*\*+([^/*][^*]*\*+)*/,
-      '/',
-    )),
 
     // ------------------------------------------------------------------------
     // Top-level items
@@ -79,7 +78,7 @@ export default grammar({
       $.union_declaration,
       $.enum_declaration,
       $.type_alias,
-      $.var_declaration,
+      alias($._global_var_declaration, $.var_declaration),
     ),
 
     visibility: _ => choice('pub', 'pkg'),
@@ -113,6 +112,19 @@ export default grammar({
         '$',
         field('name', $.identifier),
         optional(seq('=', field('default', $._type))),
+      ),
+    ),
+
+    proc_generic_parameter: $ => choice(
+      seq(
+        '$',
+        field('name', $.identifier),
+        ':',
+        field('type', $._type),
+      ),
+      seq(
+        '$',
+        field('name', $.identifier),
       ),
     ),
 
@@ -188,14 +200,20 @@ export default grammar({
       '}',
     ),
 
+    dotted_ident_path: $ => seq(
+      $.identifier,
+      repeat(seq('.', $.identifier)),
+    ),
+
     import_group_item: $ => seq(
-      field('path', $.import_path),
+      field('path', alias($.dotted_ident_path, $.import_path)),
       optional($._import_tail),
       ';',
     ),
 
     // extern import c { <errno.h>; <stdlib.h>; }
     extern_import_declaration: $ => seq(
+      repeat($.tag),
       optional($.visibility),
       'extern',
       'import',
@@ -225,9 +243,16 @@ export default grammar({
       $.proc_declaration,
       $.struct_declaration,
       $.union_declaration,
-      $.enum_declaration,
-      $.type_alias,
-      $.var_declaration,
+      alias($._extern_var_declaration, $.var_declaration),
+    ),
+
+    _extern_var_declaration: $ => seq(
+      repeat($.tag),
+      field('kind', choice('mut', 'const')),
+      field('name', $.identifier),
+      ':',
+      field('type', $._type),
+      ';',
     ),
 
     // Receiver parameter: (v: Vec2), (v: &mut Vec2), (s: &FixedStack($T, $N))
@@ -272,15 +297,20 @@ export default grammar({
 
     parameter_list: $ => seq(
       '(',
-      optional(seq(
-        commaSep1(choice($.generic_parameter, $.parameter, $.variadic_pack_parameter, $.variadic_parameter)),
-        optional(','),
+      optional(choice(
+        $.variadic_parameter,
+        seq(
+          commaSep1(choice(alias($.proc_generic_parameter, $.generic_parameter), $.parameter, $.variadic_pack_parameter)),
+          optional(choice(
+            seq(',', $.variadic_parameter),
+            ',',
+          )),
+        ),
       )),
       ')',
     ),
 
     parameter: $ => seq(
-      optional('mut'),
       field('name', $.identifier),
       ':',
       field('type', $._type),
@@ -301,10 +331,14 @@ export default grammar({
       optional($.visibility),
       'struct',
       field('name', $.identifier),
-      optional(field('generic_parameters', $.generic_parameter_list)),
-      optional(field('where', $.where_clause)),
       choice(
-        seq('{', repeat($.field_declaration), '}'),
+        seq(
+          optional(field('generic_parameters', $.generic_parameter_list)),
+          optional(field('where', $.where_clause)),
+          '{',
+          repeat($.field_declaration),
+          '}',
+        ),
         ';',
       ),
     ),
@@ -362,18 +396,50 @@ export default grammar({
       ';',
     ),
 
+    _global_var_declaration: $ => choice(
+      seq(
+        repeat($.tag),
+        optional($.visibility),
+        'extern',
+        field('kind', choice('mut', 'const')),
+        field('name', $.identifier),
+        ':',
+        field('type', $._type),
+        ';',
+      ),
+      seq(
+        repeat($.tag),
+        optional($.visibility),
+        field('kind', 'const'),
+        field('name', $.identifier),
+        optional(field('generic_parameters', $.generic_parameter_list)),
+        optional(seq(':', field('type', $._type))),
+        field('operator', choice('=', '.=')),
+        field('value', $._expression),
+        ';',
+      ),
+      seq(
+        repeat($.tag),
+        optional($.visibility),
+        field('kind', 'mut'),
+        field('name', $.identifier),
+        optional(seq(':', field('type', $._type))),
+        optional(seq(
+          field('operator', choice('=', '.=')),
+          field('value', $._expression),
+        )),
+        ';',
+      ),
+    ),
+
     var_declaration: $ => seq(
       repeat($.tag),
-      optional($.visibility),
-      optional('extern'),
       field('kind', choice('let', 'mut', 'const')),
       field('name', $.identifier),
       optional(field('generic_parameters', $.generic_parameter_list)),
       optional(seq(':', field('type', $._type))),
-      optional(seq(
-        field('operator', choice('=', '.=')),
-        field('value', $._expression),
-      )),
+      field('operator', choice('=', '.=')),
+      field('value', $._expression),
       ';',
     ),
 
@@ -396,7 +462,7 @@ export default grammar({
     ),
 
     error_union_type: $ => prec.right(seq(
-      field('error', choice($.generic_type, $.qualified_type, $.type_identifier)),
+      field('error', choice($.generic_type_parameter, $.generic_type, $.qualified_type, $.type_identifier)),
       '!',
       field('ok', $._type),
     )),
@@ -407,8 +473,8 @@ export default grammar({
       'f32', 'f64',
       'bool', 'char', 'void', 'str', 'c_str', 'va_list',
       'c_int', 'c_uint', 'c_short', 'c_ushort',
-      'c_long', 'c_ulong', 'c_longlong', 'c_ulonglong',
-      'c_char', 'c_schar', 'c_uchar',
+      'c_long', 'c_ulong',
+      'c_char',
     ),
 
     generic_type_parameter: $ => seq('$', field('name', $.identifier)),
@@ -436,9 +502,12 @@ export default grammar({
     proc_type: $ => seq(
       'proc',
       '(',
-      optional(seq(
-        commaSep1(choice($.parameter, $.variadic_parameter, $._type)),
-        optional(','),
+      optional(choice(
+        $.variadic_parameter,
+        seq(
+          commaSep1(choice($.parameter, $._type)),
+          optional(seq(',', $.variadic_parameter)),
+        ),
       )),
       ')',
       optional(seq(':', field('return_type', $._type))),
@@ -500,8 +569,13 @@ export default grammar({
       'for',
       field('iterable', $._expression),
       '->',
-      field('capture', $.for_capture),
+      field('capture', alias($.when_for_capture, $.for_capture)),
       field('body', $.block),
+    ),
+
+    when_for_capture: $ => seq(
+      $.identifier,
+      optional(seq(',', $.identifier)),
     ),
 
     while_statement: $ => seq(
@@ -535,10 +609,8 @@ export default grammar({
       seq(
         'for',
         field('iterable', choice($.range_expression, $._expression)),
-        optional(seq(
-          '->',
-          field('capture', $.for_capture),
-        )),
+        '->',
+        field('capture', $.for_capture),
         field('body', $.block),
       ),
     ),
@@ -549,7 +621,7 @@ export default grammar({
       field('end', $._expression),
     ),
 
-    for_capture: $ => commaSep1(seq(optional('mut'), $.identifier)),
+    for_capture: $ => $.identifier,
 
     switch_statement: $ => seq(
       'switch',
@@ -562,11 +634,12 @@ export default grammar({
     switch_arm: $ => seq(
       field('pattern', choice(
         'else',
-        commaSep1(choice($.range_expression, $._expression)),
+        commaSep1($._expression),
       )),
       '=>',
       field('body', choice(
-        seq($.block, optional(',')),
+        $.block,
+        $.var_declaration,
         $.defer_statement,
         $.errdefer_statement,
         $.return_statement,
@@ -580,7 +653,7 @@ export default grammar({
         $.for_statement,
         $.switch_statement,
         $.assignment_statement,
-        seq($._expression, optional(choice(',', ';'))),
+        $.expression_statement,
       )),
     ),
 
@@ -596,13 +669,13 @@ export default grammar({
     ),
 
     return_statement: $ => seq('return', optional(field('value', $._expression)), ';'),
-    break_statement: $ => seq('break', optional(field('value', $._expression)), ';'),
+    break_statement: _ => seq('break', ';'),
     continue_statement: _ => seq('continue', ';'),
 
     assignment_expression: $ => seq(
       field('left', $._expression),
       field('operator', choice(
-        '=', '.=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
+        '=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
       )),
       field('right', $._expression),
     ),
@@ -610,7 +683,7 @@ export default grammar({
     assignment_statement: $ => seq(
       field('left', $._expression),
       field('operator', choice(
-        '=', '.=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
+        '=', '+=', '-=', '*=', '/=', '%=', '&=', '^=', '|=', '<<=', '>>=',
       )),
       field('right', $._expression),
       ';',
@@ -729,7 +802,7 @@ export default grammar({
       field('object', $._expression),
       '[',
       optional(field('start', $._expression)),
-      field('operator', choice('..', '..=')),
+      field('operator', '..'),
       optional(field('end', $._expression)),
       ']',
     )),
@@ -765,7 +838,6 @@ export default grammar({
         field('type', $._type),
         ',',
         field('value', $._expression),
-        optional(','),
         ')',
       ),
       seq(
@@ -778,16 +850,25 @@ export default grammar({
         )),
         '(',
         field('type', $._type),
-        optional(','),
         ')',
       ),
     ),
 
-    // Expression builtins: @min, @max, @clamp, @abs, @assert, @assert_eq, @compile_error, @field, @enum_name, @error_name
+    // Expression builtins (19):
+    //   @min, @max, @clamp, @abs, @assert, @assert_eq, @error_name,
+    //   @va_start, @va_end, @va_copy, @compile_error, @field, @enum_name,
+    //   @has_feature, @target_os, @target_arch, @target_pointer_width,
+    //   @target_endian, @build_profile
     builtin_call: $ => seq(
       '@',
       field('name', $.identifier),
-      field('arguments', $.argument_list),
+      field('arguments', alias($.builtin_argument_list, $.argument_list)),
+    ),
+
+    builtin_argument_list: $ => seq(
+      '(',
+      optional(commaSep1($._expression)),
+      ')',
     ),
 
     // .{ .x = 1, .y = 2 } or .{}
@@ -838,22 +919,22 @@ export default grammar({
     // Literals & Identifiers
     // ------------------------------------------------------------------------
     integer_literal: _ => token(choice(
-      /0[xX][0-9a-fA-F][0-9a-fA-F_]*/,
-      /0[bB][01][01_]*/,
-      /0[oO][0-7][0-7_]*/,
-      /[0-9][0-9_]*/,
+      /0[xX][0-9a-fA-F]+(_[0-9a-fA-F]+)*/,
+      /0[bB][01]+(_[01]+)*/,
+      /0[oO][0-7]+(_[0-7]+)*/,
+      /[0-9]+(_[0-9]+)*/,
     )),
 
     float_literal: _ => token(choice(
-      /[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9][0-9_]*)?/,
-      /[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*/,
+      /[0-9]+(_[0-9]+)*\.[0-9]+(_[0-9]+)*([eE][+-]?[0-9]+(_[0-9]+)*)?/,
+      /[0-9]+(_[0-9]+)*[eE][+-]?[0-9]+(_[0-9]+)*/,
     )),
 
     string_literal: $ => seq(
       '"',
       repeat(choice(
         $.escape_sequence,
-        token.immediate(prec(1, /[^"\\\n]+/)),
+        token.immediate(prec(1, /[^"\\\r\n]+/)),
       )),
       '"',
     ),
@@ -862,7 +943,7 @@ export default grammar({
       "'",
       choice(
         $.escape_sequence,
-        token.immediate(prec(1, /[^'\\\n]/)),
+        token.immediate(prec(1, /[^'\\\r\n]/)),
       ),
       "'",
     ),
@@ -870,9 +951,8 @@ export default grammar({
     escape_sequence: _ => token.immediate(seq(
       '\\',
       choice(
-        /[nrtabfv\\'"0]/,
+        /[nrt0\\'"]/,
         /x[0-9a-fA-F]{2}/,
-        /u\{[0-9a-fA-F]+\}/,
       ),
     )),
 

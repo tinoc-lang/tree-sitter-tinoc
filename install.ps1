@@ -55,6 +55,37 @@ if (-not $NoConfig) {
     $Content = if (Test-Path $LangToml) { Get-Content -Raw -Path $LangToml } else { "" }
     $Original = $Content
 
+    $TinocBlock = @"
+# >>> tinoc >>>
+[language-server.tinoc-lsp]
+command = "tinoc"
+args = ["lsp"]
+
+[[language]]
+name = "tinoc"
+scope = "source.tinoc"
+file-types = ["tnc"]
+comment-tokens = ["//", "///", "//!"]
+roots = ["tinoc.tncc", "tinoc.lock", ".tinoc", ".git"]
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+formatter = { command = "tinoc", args = ["fmt", "--stdin"] }
+auto-format = true
+language-servers = ["tinoc-lsp"]
+
+[[grammar]]
+name = "tinoc"
+source = { path = "$RootEsc" }
+# <<< tinoc <<<
+"@
+
+    if ($Content -match "(?s)# >>> tinoc >>>.*?# <<< tinoc <<<") {
+        $Content = [regex]::Replace($Content, "(?s)# >>> tinoc >>>.*?# <<< tinoc <<<", $TinocBlock)
+    } elseif ($Content -notmatch '(?m)^name\s*=\s*"tinoc"\s*$') {
+        if ($Content.Length -gt 0 -and -not $Content.EndsWith("`n")) { $Content += "`n" }
+        $Content += "`n$TinocBlock`n"
+    }
+
     $TnccBlock = @"
 # >>> tinoc-tncc >>>
 [[language]]
@@ -63,7 +94,7 @@ scope = "source.tncc"
 file-types = ["tncc", { glob = "tinoc.lock" }]
 roots = ["tinoc.tncc", "tinoc.lock", ".tinoc", ".git"]
 grammar = "tncc"
-comment-token = "//"
+comment-tokens = ["//"]
 block-comment-tokens = { start = "/*", end = "*/" }
 indent = { tab-width = 4, unit = "    " }
 

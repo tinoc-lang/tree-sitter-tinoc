@@ -9,10 +9,24 @@
 (pair
   key: (string) @variable.other.member)
 
-; Top-level manifest sections (tinoc.tncc & tinoc.lock)
+; Top-level manifest sections (tinoc.tncc Phases 1-6 & tinoc.lock)
 ((pair
   key: (identifier) @keyword)
-  (#any-of? @keyword "package" "build" "deps" "dev_deps" "workspace" "fmt" "lint" "profiles" "packages"))
+  (#any-of? @keyword
+    "package"
+    "lib"
+    "bins"
+    "examples"
+    "build"
+    "profiles"
+    "features"
+    "target"
+    "fmt"
+    "test"
+    "deps"
+    "workspace"
+    "version"
+    "packages"))
 
 ; Values & Literals
 (string) @string

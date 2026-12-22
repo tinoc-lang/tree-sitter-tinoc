@@ -91,9 +91,6 @@
 (union_declaration name: (identifier) @type)
 (enum_declaration name: (identifier) @type)
 (enum_declaration backing_type: "error" @type.builtin)
-((enum_declaration
-  backing_type: (type_identifier (identifier) @type.builtin))
-  (#eq? @type.builtin "error"))
 (type_alias name: (identifier) @type)
 
 ; Generic parameters & values ($T, $N)
